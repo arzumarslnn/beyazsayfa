@@ -1,16 +1,12 @@
 import PanelTitle from "@/components/PanelTitle";
 import ActionForm from "@/components/ActionForm";
-import { Input, Select } from "@/components/Fields";
-import { updateProfile, linkParent } from "@/app/actions";
-import { createClient, getMe } from "@/lib/supabase/server";
+import { Input, Select, Textarea } from "@/components/Fields";
+import { updateProfile, signOutEverywhere } from "@/app/actions";
+import { submitDataRequest } from "@/app/platform-actions";
+import { getMe } from "@/lib/supabase/server";
 
 export default async function Page() {
   const me = (await getMe())!;
-  const supabase = await createClient();
-  let parent: { full_name: string; email: string } | null = null;
-  let children: { full_name: string; email: string }[] = [];
-  if (me.parent_id) parent = (await supabase.from("profiles").select("full_name,email").eq("id", me.parent_id).maybeSingle()).data;
-  if (me.role === "veli") children = (await supabase.from("profiles").select("full_name,email").eq("parent_id", me.id)).data ?? [];
   return (
     <>
       <PanelTitle title="Hesabım" />
@@ -26,23 +22,27 @@ export default async function Page() {
               options={[["ikisi", "E-posta ve WhatsApp"], ["eposta", "Yalnızca e-posta"], ["whatsapp", "Yalnızca WhatsApp"]]} />}
           </ActionForm>
         </div>
-        {me.role === "ogrenci" && (
-          <div className="card md:p-8">
-            <h2 className="text-2xl">Veli bağlantısı</h2>
-            {parent ? <p className="mt-3 rounded-2xl bg-sage p-4">Bağlı velin: <b>{parent.full_name}</b> ({parent.email})</p> : <p className="mt-3 text-muted">Hesabına bağlı bir veli yok.</p>}
-            <p className="my-4 text-muted">Bağlantı, velinin yalnızca senin paylaştığın test ve deneme sonuçlarını görmesini sağlar. Formların her zaman gizli kalır.</p>
-            <ActionForm action={linkParent} submit={parent ? "Veliyi değiştir" : "Velimi bağla"}>
-              <Input name="email" label="Velinin e-postası" type="email" required hint="Velin önce veli olarak üye olmalı." />
-            </ActionForm>
-          </div>
-        )}
-        {me.role === "veli" && (
-          <div className="card md:p-8">
-            <h2 className="text-2xl">Bağlı çocuklarım</h2>
-            {children.length ? <ul className="mt-3 grid gap-2">{children.map((c) => <li key={c.email} className="rounded-2xl bg-paper p-4"><b>{c.full_name}</b> · {c.email}</li>)}</ul>
-              : <p className="mt-3 text-muted">Henüz bağlı öğrenci yok. Çocuğunuz kendi panelindeki “Hesabım” sayfasından sizin e-postanızı ({me.email}) yazarak bağlantı kurabilir.</p>}
-          </div>
-        )}
+        <div className="card md:p-8">
+          <h2 className="text-2xl">{me.role === "ogrenci" ? "Veli bağlantısı" : "Çocuğumla bağlantı"}</h2>
+          <p className="mt-3 text-muted">
+            {me.role === "ogrenci"
+              ? "Velin, ön görüşmede kimliği doğrulandıktan sonra sana özel tek kullanımlık bir davetle bağlanır. E-posta yazarak bağlantı kurulamaz."
+              : "Ön görüşmede bilgileriniz doğrulandıktan sonra size tek kullanımlık bir davet bağlantısı gönderiyoruz. Bağlı öğrencilerinizi “Çocuğum ve paketler” sayfasında görürsünüz."}
+          </p>
+        </div>
+        <div className="card md:p-8">
+          <h2 className="text-2xl">Kişisel verilerimle ilgili talep</h2>
+          <p className="my-3 text-muted">KVKK kapsamındaki haklarınız için talep oluşturabilirsiniz. Talebinize e-posta ile yanıt verilir.</p>
+          <ActionForm action={submitDataRequest} submit="Talep gönder" resetOnOk>
+            <Select name="kind" label="Talep türü" required options={[["erisim", "Verilerimi görmek istiyorum"], ["duzeltme", "Verilerimi düzeltmek istiyorum"], ["silme", "Verilerimin silinmesini istiyorum"], ["itiraz", "Bir işlemeye itiraz ediyorum"]]} />
+            <Textarea name="note" label="Açıklama (isteğe bağlı)" rows={3} hint="Sağlık bilgisi yazmayın." />
+          </ActionForm>
+        </div>
+        <div className="card md:p-8">
+          <h2 className="text-2xl">Oturumlar</h2>
+          <p className="my-3 text-muted">Ortak bir bilgisayarda giriş yaptıysanız ya da telefonunuzu kaybettiyseniz bütün cihazlardaki oturumları kapatın.</p>
+          <form action={signOutEverywhere}><button className="btn-ghost">Tüm cihazlardan çıkış yap</button></form>
+        </div>
       </div>
     </>
   );

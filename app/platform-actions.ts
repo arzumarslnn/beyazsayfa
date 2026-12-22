@@ -8,6 +8,7 @@ import { createClient, createServiceClient, getMe } from "@/lib/supabase/server"
 import { friendly } from "@/lib/platform";
 import { paymentEnv, simulationAllowed } from "@/lib/payments";
 import { initCheckout, iyzicoReady } from "@/lib/iyzico";
+import { reconcileOrder, resultToDurum } from "@/lib/reconcile";
 import { SITE } from "@/lib/site";
 import type { ActionState } from "@/app/actions";
 
@@ -74,8 +75,9 @@ export async function adminPublishPackage(_: ActionState, f: FormData): Promise<
 /* ---------- Veli: davet kabulü ---------- */
 export async function acceptInvite(_: ActionState, f: FormData): Promise<ActionState> {
   await requireMe();
-  const { error } = await rpc("accept_guardian_invite", { p_token: str(f, "token", 200) });
+  const { data, error } = await rpc("accept_guardian_invite", { p_token: str(f, "token", 200) });
   if (error) return { error: friendly(error) };
+  if (!data) return { error: friendly({ message: "davet_gecersiz" }) };
   redirect("/panel/ailem");
 }
 
@@ -88,6 +90,9 @@ export async function startPackageCheckout(_: ActionState, f: FormData): Promise
   if (error || !orderId) return { error: friendly(error) };
   const { data: order } = await supabase.from("orders").select("id,amount_kurus,product_title,env,status").eq("id", orderId).single();
   if (!order) return { error: friendly(null) };
+  // Onaylanan yasal metinlerin sürümü siparişle birlikte kaydedilir.
+  const { error: legalErr } = await supabase.rpc("accept_legal", { p_order: order.id, p_keys: ["on-bilgilendirme", "mesafeli-satis", "iade"] });
+  if (legalErr && order.status === "bekliyor") return { error: friendly(legalErr) };
   if (order.status === "odendi") redirect("/panel/odeme?durum=tamam");
   if (order.env === "simulation") {
     if (!simulationAllowed()) return { error: "Online ödeme şu anda kullanılamıyor. Lütfen bizimle iletişime geçin." };
@@ -170,3 +175,46 @@ export async function adminSetBirth(_: ActionState, f: FormData): Promise<Action
   revalidatePath("/panel/yonetici");
   return { ok: true, msg: "Doğum tarihi kaydedildi." };
 }
+
+/* ---------- Ödeme mutabakatı, iade ve veri talepleri ---------- */
+/** Alıcı kendi bekleyen siparişini yeniden sorgulatır (çift ödeme yapmadan önce). */
+export async function recheckMyOrder(orderId: string) {
+  await requireMe();
+  const supabase = await createClient();
+  const { data: o } = await supabase.from("orders").select("id").eq("id", uuid(orderId)).maybeSingle(); // RLS: yalnızca kendi siparişi
+  if (!o) redirect("/panel/odeme?durum=hata");
+  redirect(`/panel/odeme?durum=${resultToDurum(await reconcileOrder(o.id))}&siparis=${o.id}`);
+}
+export async function adminRecheckOrder(orderId: string) {
+  await requireMe();
+  const supabase = await createClient();
+  const { data: ok } = await supabase.rpc("has_role", { p_role: "admin" });
+  if (!ok) return;
+  await reconcileOrder(uuid(orderId));
+  revalidatePath("/panel/yonetici");
+}
+export async function requestRefund(_: ActionState, f: FormData): Promise<ActionState> {
+  await requireMe();
+  const { error } = await rpc("request_refund", { p_order: uuid(str(f, "order", 40)), p_reason: str(f, "reason", 500) });
+  if (error) return { error: friendly(error, "Talep alınamadı.") };
+  revalidatePath("/panel/ailem");
+  return { ok: true, msg: "İade talebiniz alındı. En kısa sürede size dönüş yapacağız." };
+}
+export async function adminResolveRefund(_: ActionState, f: FormData): Promise<ActionState> {
+  await requireMe();
+  const refunded = str(f, "karar", 10) === "iade";
+  const { data, error } = await rpc("admin_resolve_refund", { p_request: uuid(str(f, "id", 40)), p_refunded: refunded, p_note: str(f, "note", 300) || null });
+  if (error) return { error: friendly(error, "İşlenemedi.") };
+  revalidatePath("/panel/yonetici");
+  return { ok: true, msg: refunded ? `Kaydedildi. Kullanılmamış ${data} hak kapatıldı. Para iadesini iyzico panelinden yaptığınızdan emin olun.` : "Talep reddedildi olarak kaydedildi." };
+}
+export async function submitDataRequest(_: ActionState, f: FormData): Promise<ActionState> {
+  const me = await requireMe();
+  const kind = str(f, "kind", 10);
+  if (!["erisim", "duzeltme", "silme", "itiraz"].includes(kind)) return { error: "Talep türünü seçin." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("data_requests").insert({ user_id: me.id, kind, note: str(f, "note", 1000) || null });
+  if (error) return { error: "Talep alınamadı. Lütfen tekrar deneyin." };
+  return { ok: true, msg: "Talebiniz alındı. Yasal süre içinde e-posta ile yanıtlanacaktır." };
+}
+export async function adminCloseDataRequest(id: string) { await requireMe(); await rpc("admin_close_data_request", { p_id: id }); revalidatePath("/panel/yonetici"); }

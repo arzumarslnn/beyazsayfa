@@ -5,7 +5,7 @@ import { ActButton } from "@/components/platform/Buttons";
 import { requireStaff } from "@/lib/supabase/server";
 import { kurusToTl, trDateTime } from "@/lib/platform";
 import {
-  adminInvite, adminSetBirth, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
+  adminInvite, adminSetBirth, adminRecheckOrder, adminResolveRefund, adminCloseDataRequest, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
 } from "@/app/platform-actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,8 @@ const ACTION: Record<string, string> = {
   siparis_olusturuldu: "Sipariş oluşturuldu", odeme_dogrulandi_hak_tanimlandi: "Ödeme doğrulandı, hak tanımlandı",
   odeme_basarisiz: "Ödeme başarısız", odeme_tutar_uyusmuyor: "Ödeme tutarı uyuşmadı (hak açılmadı)",
   seans_planlandi: "Seans planlandı", seans_tamamlandi: "Seans tamamlandı", seans_gelmedi: "Seansa katılım olmadı",
-  dogum_tarihi_girildi: "Doğum tarihi girildi", seans_iptal_hak_iade: "Seans iptal, hak iade", seans_gec_iptal: "Geç iptal, hak düştü", not_paylasildi: "Not paylaşıldı", gorev_eklendi: "Görev eklendi",
+  dogum_tarihi_girildi: "Doğum tarihi girildi", odeme_ortam_uyusmuyor: "Ödeme ortamı uyuşmadı (hak açılmadı)",
+  iade_talebi: "İade talebi açıldı", iade_onaylandi: "İade kaydedildi", iade_reddedildi: "İade reddedildi", veri_talebi_kapandi: "Veri talebi kapandı", seans_iptal_hak_iade: "Seans iptal, hak iade", seans_gec_iptal: "Geç iptal, hak düştü", not_paylasildi: "Not paylaşıldı", gorev_eklendi: "Görev eklendi",
 };
 const ORDER: Record<string, string> = { bekliyor: "Bekliyor", odendi: "Ödendi", basarisiz: "Başarısız", iptal: "İptal" };
 const ENV: Record<string, string> = { simulation: "Simülasyon", sandbox: "Test (sandbox)", live: "Canlı" };
@@ -35,6 +36,12 @@ export default async function Yonetici() {
     supabase.from("orders").select("id,product_title,amount_kurus,status,env,created_at,student_id,user_id,buyer_relation").not("package_version_id", "is", null).order("created_at", { ascending: false }).limit(30),
     supabase.from("audit_log").select("id,actor,action,entity,at").order("at", { ascending: false }).limit(40),
     supabase.from("app_config").select("payment_env,cancel_free_hours,invite_ttl_hours").maybeSingle(),
+  ]);
+  const [{ data: review }, { data: refunds }, { data: dataReqs }] = await Promise.all([
+    supabase.from("orders").select("id,product_title,amount_kurus,created_at,failure_code,review_payment_id,user_id,provider").eq("status", "bekliyor").not("package_version_id", "is", null)
+      .or(`failure_code.not.is.null,created_at.lt.${new Date(Date.now() - 15 * 60e3).toISOString()}`).order("created_at", { ascending: false }).limit(30),
+    supabase.from("refund_requests").select("id,order_id,requested_by,reason,status,created_at,orders(product_title,amount_kurus)").eq("status", "acik").order("created_at"),
+    supabase.from("data_requests").select("id,user_id,kind,note,created_at").eq("status", "acik").order("created_at"),
   ]);
   const name = new Map((people ?? []).map((p) => [p.id, p.full_name || p.email]));
   const students = (people ?? []).filter((p) => p.role === "ogrenci");
@@ -166,6 +173,52 @@ export default async function Yonetici() {
           </div>
         )}
         <p className="text-sm text-muted">İade şimdilik iyzico panelinden elle yapılır; sistemden para iadesi başlatılmaz.</p>
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Ödeme mutabakatı</h2>
+        <p className="text-muted">15 dakikadan uzun süredir bekleyen ya da tutarı/ortamı tutmadığı için hak açılmamış siparişler. “Yeniden sorgula” ödemeyi iyzico'dan tekrar kontrol eder; doğrulanırsa hak açılır. Tutar uyuşmazlığında hak açılmaz: iyzico panelinden ödemeyi kontrol edip gerekiyorsa iade edin.</p>
+        {(review ?? []).length === 0 ? <Empty>İnceleme bekleyen ödeme yok.</Empty> : (
+          <ul className="grid gap-2">
+            {review!.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+                <span>{trDateTime(o.created_at)} · {o.product_title} · {kurusToTl(o.amount_kurus)} · {name.get(o.user_id)}
+                  {o.failure_code && <b className="ml-2 rounded-full bg-blush px-2 py-0.5 text-sm">{o.failure_code === "tutar_uyusmuyor" ? "Tutar uyuşmuyor" : "Ortam uyuşmuyor"}</b>}
+                  {o.review_payment_id && <span className="ml-2 font-mono text-sm">iyzico no: {o.review_payment_id}</span>}</span>
+                {o.provider === "iyzico" && <ActButton run={adminRecheckOrder.bind(null, o.id)}>Yeniden sorgula</ActButton>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">İade talepleri</h2>
+        <p className="text-muted">Para iadesini önce iyzico panelinden yapın, sonra burada “İade edildi” diye kaydedin. Sistem kullanılmamış hakları kapatır; para hareketi başlatmaz.</p>
+        {(refunds ?? []).length === 0 ? <Empty>Açık iade talebi yok.</Empty> : refunds!.map((r: any) => (
+          <div key={r.id} className="rounded-3xl bg-paper p-5">
+            <p><b>{r.orders?.product_title}</b> · {r.orders && kurusToTl(r.orders.amount_kurus)} · {name.get(r.requested_by)} · {trDateTime(r.created_at)}</p>
+            <p className="mt-1 text-muted">{r.reason}</p>
+            <div className="mt-3"><ActionForm action={adminResolveRefund} submit="Kaydet">
+              <input type="hidden" name="id" value={r.id} />
+              <Select name="karar" label="Karar" required options={[["iade", "İade edildi (kalan hakları kapat)"], ["red", "Reddedildi"]]} />
+              <Input name="note" label="Not" maxLength={300} />
+            </ActionForm></div>
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Kişisel veri talepleri</h2>
+        <p className="text-muted">Talebi kişinin kayıtlı e-postasına yanıtlayın, sonra kapatın.</p>
+        {(dataReqs ?? []).length === 0 ? <Empty>Açık talep yok.</Empty> : (
+          <ul className="grid gap-2">{dataReqs!.map((d) => (
+            <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+              <span><b>{({ erisim: "Erişim", duzeltme: "Düzeltme", silme: "Silme", itiraz: "İtiraz" } as Record<string, string>)[d.kind]}</b> · {name.get(d.user_id)} · {trDateTime(d.created_at)}{d.note && <span className="block text-muted">{d.note}</span>}</span>
+              <ActButton run={adminCloseDataRequest.bind(null, d.id)} confirmText="Talep yanıtlandı olarak kapatılsın mı?">Kapat</ActButton>
+            </li>
+          ))}</ul>
+        )}
       </section>
 
       <section className="mt-12 grid gap-4">

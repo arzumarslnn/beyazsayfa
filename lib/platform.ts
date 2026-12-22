@@ -14,6 +14,10 @@ const MSG: Record<string, string> = {
   eposta_gecersiz: "Geçerli bir e-posta adresi yazın.",
   koc_degil: "Seçilen kişinin koç rolü yok.",
   giris_gerekli: "Devam etmek için giriş yapın.",
+  cok_fazla_deneme: "Çok fazla deneme yapıldı. Lütfen bir saat sonra tekrar deneyin ya da bizden yeni davet isteyin.",
+  talep_zaten_var: "Bu sipariş için açık bir talebiniz zaten var.",
+  planli_seans_var: "Önce bu paketteki planlı seansları iptal edin.",
+  talep_bulunamadi: "Talep bulunamadı ya da zaten sonuçlandırılmış.",
   tarih_gecersiz: "Geçerli bir doğum tarihi girin.",
   kendi_yoneticiligini_kaldiramaz: "Kendi yöneticilik rolünüzü kaldıramazsınız.",
 };

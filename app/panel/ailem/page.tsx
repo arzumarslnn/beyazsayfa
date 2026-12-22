@@ -2,6 +2,9 @@ import Link from "next/link";
 import PanelTitle, { Empty, Privacy, Stat } from "@/components/PanelTitle";
 import { createClient, getMe } from "@/lib/supabase/server";
 import { kurusToTl, trDateTime, SESSION_KIND, SESSION_STATUS } from "@/lib/platform";
+import ActionForm from "@/components/ActionForm";
+import { Textarea } from "@/components/Fields";
+import { recheckMyOrder, requestRefund } from "@/app/platform-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Çocuğum" };
@@ -27,7 +30,7 @@ export default async function Ailem({ searchParams }: { searchParams: Promise<{ 
     supabase.from("sessions").select("id,kind,starts_at,status").eq("student_id", cur.id).order("starts_at", { ascending: false }).limit(20),
     supabase.from("notes").select("id,body,shared_at").eq("student_id", cur.id).eq("audience", "veli").eq("status", "paylasildi").order("shared_at", { ascending: false }),
     supabase.from("package_versions").select("id,price_kurus,session_count,validity_days,summary,packages!inner(title,kind,active)").eq("active", true).eq("packages.active", true),
-    supabase.from("orders").select("id,product_title,amount_kurus,status,env,created_at").eq("student_id", cur.id).eq("user_id", me!.id).not("package_version_id", "is", null).order("created_at", { ascending: false }).limit(10),
+    supabase.from("orders").select("id,product_title,amount_kurus,status,env,created_at,refunded_at,refund_requests(status)").eq("student_id", cur.id).eq("user_id", me!.id).not("package_version_id", "is", null).order("created_at", { ascending: false }).limit(10),
   ]);
   const active = (credits ?? []).filter((e: any) => e.expires_at > now);
   const remaining = active.reduce((n: number, e: any) => n + e.remaining, 0);
@@ -81,7 +84,23 @@ export default async function Ailem({ searchParams }: { searchParams: Promise<{ 
       {(orders ?? []).length > 0 && (
         <section className="mt-10 grid gap-2">
           <h2 className="text-2xl">Siparişlerim</h2>
-          {orders!.map((o) => <p key={o.id} className="rounded-2xl border border-line px-4 py-3">{trDateTime(o.created_at)} · {o.product_title} · {kurusToTl(o.amount_kurus)} · {{ bekliyor: "Ödeme bekleniyor", odendi: "Ödendi", basarisiz: "Ödeme başarısız", iptal: "İptal" }[o.status as string]}{o.env !== "live" && " (test)"}</p>)}
+          {orders!.map((o: any) => {
+            const open = (o.refund_requests ?? []).some((r: any) => r.status === "acik");
+            return (
+              <div key={o.id} className="rounded-2xl border border-line px-4 py-3">
+                <p>{trDateTime(o.created_at)} · {o.product_title} · {kurusToTl(o.amount_kurus)} · {o.refunded_at ? "İade edildi" : ({ bekliyor: "Ödeme bekleniyor", odendi: "Ödendi", basarisiz: "Ödeme başarısız", iptal: "İptal" } as Record<string, string>)[o.status]}{o.env !== "live" && " (test)"}{open && " · İade talebi inceleniyor"}</p>
+                {o.status === "bekliyor" && <form action={recheckMyOrder.bind(null, o.id)} className="mt-2"><button className="btn-ghost text-sm">Ödeme durumunu kontrol et</button></form>}
+                {o.status === "odendi" && !o.refunded_at && !open && (
+                  <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold text-muted">İade talebi oluştur</summary>
+                    <div className="mt-3"><ActionForm action={requestRefund} submit="Talebi gönder" resetOnOk>
+                      <input type="hidden" name="order" value={o.id} />
+                      <Textarea name="reason" label="Kısaca nedeni" required rows={2} />
+                    </ActionForm></div>
+                  </details>
+                )}
+              </div>
+            );
+          })}
         </section>
       )}
     </>

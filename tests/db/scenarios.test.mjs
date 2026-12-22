@@ -96,24 +96,24 @@ test("03 Geçersiz davetler erişim vermez; kayıtla ya da profil düzenlemeyle 
   const tPending = await mk(gv.email);
   assert.equal((await as(gv.id, "select public.is_active_guardian($1) as x", [st.id]))[0].x, false);
   // Yanlış hesap
-  assert.match(await err(as(other.id, "select public.accept_guardian_invite($1)", [tPending])), /davet_gecersiz/);
+  assert.equal((await as(other.id, "select public.accept_guardian_invite($1) as l", [tPending]))[0].l, null);
   // E-postası doğrulanmamış hesap
   const tUnc = await mk(unconfirmed.email);
-  assert.match(await err(as(unconfirmed.id, "select public.accept_guardian_invite($1)", [tUnc])), /davet_gecersiz/);
+  assert.equal((await as(unconfirmed.id, "select public.accept_guardian_invite($1) as l", [tUnc]))[0].l, null);
   // Süresi geçmiş
   const tExp = await mk(gv.email);
   await su("update public.guardian_invites set expires_at = now() - interval '1 minute' where email = $1 and used_at is null and expires_at > now() - interval '1 day' and token_hash = encode(extensions.digest($2, 'sha256'), 'hex')", [gv.email, tExp]);
-  assert.match(await err(as(gv.id, "select public.accept_guardian_invite($1)", [tExp])), /davet_gecersiz/);
+  assert.equal((await as(gv.id, "select public.accept_guardian_invite($1) as l", [tExp]))[0].l, null);
   // İptal edilmiş
   const tRev = await mk(gv.email);
   const [{ link_id }] = await su("select link_id from public.guardian_invites where token_hash = encode(extensions.digest($1, 'sha256'), 'hex')", [tRev]);
   await as(W.admin.id, "select public.admin_revoke_guardian_link($1)", [link_id]);
-  assert.match(await err(as(gv.id, "select public.accept_guardian_invite($1)", [tRev])), /davet_gecersiz/);
+  assert.equal((await as(gv.id, "select public.accept_guardian_invite($1) as l", [tRev]))[0].l, null);
   // Rastgele anahtar
-  assert.match(await err(as(gv.id, "select public.accept_guardian_invite('deadbeef')")), /davet_gecersiz/);
+  assert.equal((await as(gv.id, "select public.accept_guardian_invite('deadbeef') as l"))[0].l, null);
   // Geçerli davet bir kez kullanılır
   await as(gv.id, "select public.accept_guardian_invite($1)", [tPending]);
-  assert.match(await err(as(gv.id, "select public.accept_guardian_invite($1)", [tPending])), /davet_gecersiz/, "kullanılmış davet tekrar çalışmaz");
+  assert.equal((await as(gv.id, "select public.accept_guardian_invite($1) as l", [tPending]))[0].l, null, "kullanılmış davet tekrar çalışmaz");
   // Davet oluşturmak yalnızca yöneticinin işi
   assert.match(await err(as(gv.id, "select public.admin_create_guardian_invite($1,$2)", [st.id, gv.email])), /yetki_yok/);
 
@@ -306,4 +306,59 @@ test("Doğum tarihini yalnızca yönetici girer; reşit olunca veli erişimi ö�
   const [{ id: link }] = await su("select id from public.guardian_links where student_id = $1 and status = 'active'", [ogr.id]);
   await as(ogr.id, "select public.student_set_guardian_consent($1, true)", [link]);
   assert.equal(await seen(), 1, "izin verince görür");
+});
+
+test("Davet denemesi saatte 10 ile sınırlı; geçerli davet de sınırdan sonra reddedilir", async () => {
+  const adm = await user("yonetici"), ogr = await user("ogrenci"), veli = await user("veli");
+  for (let i = 0; i < 10; i++) assert.equal((await as(veli.id, "select public.accept_guardian_invite($1) as l", [`yanlis-${i}`]))[0].l, null);
+  const [{ t }] = await as(adm.id, "select public.admin_create_guardian_invite($1, $2) as t", [ogr.id, veli.email]);
+  assert.match(await err(as(veli.id, "select public.accept_guardian_invite($1)", [t])), /cok_fazla_deneme/);
+  assert.match(await err(as(veli.id, "select count(*) from public.invite_attempts")), /permission denied/, "deneme kayıtları kullanıcıya kapalı");
+});
+
+test("06 ek: Tutarı tutmayan ödemenin numarası incelemeye saklanır, hak açılmaz", async () => {
+  const adm = await user("yonetici"), ogr = await user("ogrenci", { birth: "2012-01-01" }), veli = await user("veli");
+  await linkGuardian(adm, ogr, veli);
+  const [{ o }] = await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]);
+  assert.equal(await pay(o, { amount: 99999, paymentId: "SIM-INCELE-1" }), "tutar_uyusmuyor");
+  const [row] = await su("select status, failure_code, review_payment_id from public.orders where id = $1", [o]);
+  assert.deepEqual(row, { status: "bekliyor", failure_code: "tutar_uyusmuyor", review_payment_id: "SIM-INCELE-1" });
+  assert.equal((await su("select count(*)::int n from public.entitlements where order_id = $1", [o]))[0].n, 0);
+});
+
+test("İade talebi: yalnızca alan kişi açar; yönetici onaylayınca kalan haklar kapanır, para hareketi başlatılmaz", async () => {
+  const adm = await user("yonetici"), koc = await user("koc"), ogr = await user("ogrenci", { birth: "2012-01-01" });
+  const veli = await user("veli"), yabanci = await user("veli");
+  await linkGuardian(adm, ogr, veli);
+  await as(adm.id, "select public.admin_assign_coach($1, $2)", [koc.id, ogr.id]);
+  const [{ o }] = await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]);
+  await as(veli.id, "select public.accept_legal($1, array['on-bilgilendirme','mesafeli-satis'])", [o]);
+  assert.equal((await as(veli.id, "select count(*)::int n from public.legal_acceptances where order_id = $1", [o]))[0].n, 2, "sözleşme sürümleri kaydedildi");
+  assert.match(await err(as(yabanci.id, "select public.accept_legal($1, array['kvkk'])", [o])), /yetki_yok/);
+  assert.match(await err(as(veli.id, "select public.request_refund($1, 'ödenmedi')", [o])), /yetki_yok/, "ödenmemiş siparişe iade talebi açılmaz");
+  assert.equal(await pay(o), "odendi");
+  const [{ s }] = await as(koc.id, "select public.schedule_session($1, $2, 50, 'ogrenci', null) as s", [ogr.id, later(72)]);
+  assert.match(await err(as(yabanci.id, "select public.request_refund($1, 'x')", [o])), /yetki_yok/);
+  const [{ r }] = await as(veli.id, "select public.request_refund($1, 'Programımız değişti') as r", [o]);
+  assert.match(await err(as(veli.id, "select public.request_refund($1, 'tekrar')", [o])), /talep_zaten_var/);
+  assert.equal((await as(yabanci.id, "select count(*)::int n from public.refund_requests"))[0].n, 0);
+  assert.match(await err(as(veli.id, "select public.admin_resolve_refund($1, true, null)", [r])), /yetki_yok/);
+  assert.match(await err(as(adm.id, "select public.admin_resolve_refund($1, true, null)", [r])), /planli_seans_var/);
+  await as(koc.id, "select public.cancel_session($1)", [s]);
+  assert.equal((await as(adm.id, "select public.admin_resolve_refund($1, true, 'iyzico panelinden iade edildi') as n", [r]))[0].n, 4);
+  const [{ rem }] = await as(veli.id, "select coalesce(sum(remaining),0)::int rem from public.credit_summary($1)", [ogr.id]);
+  assert.equal(rem, 0, "iade sonrası hak kalmaz");
+  assert.match(await err(as(koc.id, "select public.schedule_session($1, $2, 50, 'ogrenci', null)", [ogr.id, later(96)])), /hak_yok/);
+});
+
+test("Kişisel veri talebi: kişi yalnızca kendi adına açar ve görür; yönetici kapatır", async () => {
+  const adm = await user("yonetici"), a = await user("veli"), b = await user("veli");
+  await as(a.id, "insert into public.data_requests (user_id, kind, note) values ($1, 'erisim', 'verilerimi istiyorum')", [a.id]);
+  assert.ok(await err(as(a.id, "insert into public.data_requests (user_id, kind) values ($1, 'silme')", [b.id])), "başkası adına talep açılamaz");
+  assert.ok(await err(as(a.id, "insert into public.data_requests (user_id, kind, status) values ($1, 'silme', 'kapandi')", [a.id])));
+  assert.equal((await as(b.id, "select count(*)::int n from public.data_requests"))[0].n, 0);
+  const [{ id }] = await as(adm.id, "select id from public.data_requests where user_id = $1", [a.id]);
+  assert.match(await err(as(a.id, "select public.admin_close_data_request($1)", [id])), /yetki_yok/);
+  await as(adm.id, "select public.admin_close_data_request($1)", [id]);
+  assert.equal((await as(a.id, "select status from public.data_requests"))[0].status, "kapandi");
 });
