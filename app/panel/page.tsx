@@ -116,13 +116,13 @@ export default async function Page() {
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="card">
             <h2 className="text-2xl">Çocuğunuz</h2>
-            {child?.length ? <p className="mt-2">{child.map((c) => c.full_name).join(", ")} hesabınıza bağlı. <Link href="/panel/cocugum" className="font-bold text-action">Paylaştıklarını gör →</Link></p>
+            {child?.length ? <p className="mt-2">{child.map((c) => c.full_name).join(", ")} hesabınıza bağlı. <Link href="/panel/cocugum" className="font-bold text-action-text">Paylaştıklarını gör →</Link></p>
               : <p className="mt-2 text-muted">Hesabınıza bağlı öğrenci yok. Çocuğunuz üye olurken sizin e-postanızı yazarsa ya da kendi hesabından sizi eklerse bağlantı kurulur.</p>}
           </div>
           <div className="card">
             <h2 className="text-2xl">Formlarınız</h2>
             <p className="mt-2 text-muted">Veli Ön Bilgilendirme Formu, koçumuzun sizi ve çocuğunuzu tanımasına yardımcı olur.</p>
-            <Link href="/panel/formlar" className="mt-3 inline-block font-bold text-action">Formlara git →</Link>
+            <Link href="/panel/formlar" className="mt-3 inline-block font-bold text-action-text">Formlara git →</Link>
           </div>
         </div>
       </>

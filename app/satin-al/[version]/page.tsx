@@ -15,10 +15,15 @@ export default async function SatinAl({ params, searchParams }: { params: Promis
   if (!me) redirect(`/giris?sonra=${encodeURIComponent(`/satin-al/${version}${ogrenci ? `?ogrenci=${ogrenci}` : ""}`)}`);
   const supabase = await createClient();
   const { data: v } = await supabase.from("package_versions").select("id,price_kurus,session_count,validity_days,summary,terms,packages!inner(title,kind)").eq("id", version).eq("active", true).maybeSingle();
+  // Öğrenci açıkça seçilmemişse: veli seçim ekranına döner; yalnızca reşit öğrenci kendisi için alabilir.
+  if (!ogrenci && me.role !== "ogrenci") redirect("/panel/ailem");
   const studentId = ogrenci || me.id;
   const { data: st } = await supabase.from("profiles").select("id,full_name").eq("id", studentId).maybeSingle();
   if (!v || !st) notFound();
   const pkg = (v as any).packages;
+  const { data: canBuy } = studentId === me.id
+    ? await supabase.rpc("is_adult", { p_student: me.id })
+    : await supabase.rpc("guardian_can", { p_student: studentId, p_what: "purchase" });
   const env = paymentEnv();
   return (
     <section className="wrap grid max-w-3xl gap-8 py-14">
@@ -34,7 +39,9 @@ export default async function SatinAl({ params, searchParams }: { params: Promis
         <p className="mt-2 font-display text-3xl font-extrabold tabular-nums">{kurusToTl(v.price_kurus)}</p>
         <p className="text-sm text-muted">Fiyat sunucuda kayıtlı paket sürümünden alınır; ödeme sayfasında da aynı tutar görünür.</p>
       </div>
-      {v.terms && <details className="rounded-3xl border border-line p-5"><summary className="cursor-pointer font-bold">Paket koşulları</summary><p className="mt-3 whitespace-pre-line">{v.terms}</p></details>}
+      {v.terms && <section className="rounded-3xl border border-line p-5"><h2 className="text-xl">Paket koşulları</h2><p className="mt-3 whitespace-pre-line">{v.terms}</p></section>}
+      {!canBuy && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">Bu öğrenci için satın alma yetkiniz görünmüyor. Bilgileriniz doğrulandıktan sonra satın alabilirsiniz; lütfen bizimle iletişime geçin.</p>}
+      {canBuy && (
       <ActionForm action={startPackageCheckout} submit={env === "simulation" ? "Simülasyonla devam et" : "Güvenli ödeme sayfasına geç"}>
         <input type="hidden" name="version" value={v.id} />
         <input type="hidden" name="student" value={st.id} />
@@ -43,7 +50,7 @@ export default async function SatinAl({ params, searchParams }: { params: Promis
           <div className="grid gap-4 sm:grid-cols-2">
             <Input name="name" label="Ad" required autoComplete="given-name" />
             <Input name="surname" label="Soyad" required autoComplete="family-name" />
-            <Input name="tckn" label="T.C. kimlik no" required inputMode="numeric" pattern="\d{11}" maxLength={11} />
+            <Input name="tckn" label="T.C. kimlik no" required inputMode="numeric" pattern="\d{11}" maxLength={11} autoComplete="off" hint="Fatura için ödeme kuruluşu iyzico istiyor; yalnızca iyzico'ya iletilir, bizim veritabanımızda saklanmaz." />
             <Input name="phone" label="Telefon" type="tel" autoComplete="tel" />
             <Input name="city" label="Şehir" required autoComplete="address-level1" />
           </div>
@@ -53,6 +60,7 @@ export default async function SatinAl({ params, searchParams }: { params: Promis
         <Check name="onbilgi" required>Ön bilgilendirme formunu okudum (<a className="underline" href="/yasal/on-bilgilendirme" target="_blank">oku</a>).</Check>
         <Check name="sozlesme" required>Mesafeli satış sözleşmesini ve iptal/iade koşullarını kabul ediyorum (<a className="underline" href="/yasal/mesafeli-satis" target="_blank">sözleşme</a>, <a className="underline" href="/yasal/iade" target="_blank">iade</a>).</Check>
       </ActionForm>
+      )}
     </section>
   );
 }

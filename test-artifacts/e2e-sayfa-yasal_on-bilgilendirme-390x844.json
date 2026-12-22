@@ -1,0 +1,22 @@
+{
+  "path": "/yasal/on-bilgilendirme",
+  "viewport": "390x844",
+  "status": 200,
+  "screenshot": "screens/yasal_on-bilgilendirme-390x844.png",
+  "title": "Ön Bilgilendirme Formu · Değerİz",
+  "horizontalOverflowPx": 0,
+  "cspHeaderPresent": true,
+  "cspViolations": [],
+  "consoleAndErrors": [
+    {
+      "kind": "requestfailed",
+      "text": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    }
+  ],
+  "blockedSupabaseRequests": []
+}

@@ -44,7 +44,7 @@ export default async function KocOgrenci({ params }: { params: Promise<{ id: str
         <div className="rounded-3xl bg-paper p-5">
           <ActionForm action={coachSchedule} submit="Seansı planla (1 hak ayrılır)" resetOnOk>
             <input type="hidden" name="student" value={id} />
-            <Input name="starts" type="datetime-local" label="Tarih ve saat (Türkiye saati)" required />
+            <Input name="starts" type="datetime-local" label="Tarih ve saat (Türkiye saati)" required min={new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 16)} />
             <Select name="minutes" label="Süre" options={[["50", "50 dakika"], ["40", "40 dakika"], ["60", "60 dakika"], ["30", "30 dakika"]]} />
             <Select name="kind" label="Görüşme türü" options={Object.entries(SESSION_KIND) as [string, string][]} />
             <Input name="url" type="url" label="Görüşme bağlantısı (Meet/Zoom)" placeholder="https://" hint="Yalnızca öğrenci ve size görünür." />
@@ -56,7 +56,7 @@ export default async function KocOgrenci({ params }: { params: Promise<{ id: str
             {(sessions ?? []).map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
                 <span><b>{trDateTime(s.starts_at)}</b> · {SESSION_KIND[s.kind as keyof typeof SESSION_KIND]} · {SESSION_STATUS[s.status as keyof typeof SESSION_STATUS]}
-                  {url.get(s.id) && s.status === "planlandi" && <> · <a className="text-action underline" href={url.get(s.id)} target="_blank" rel="noopener noreferrer">Bağlantı</a></>}</span>
+                  {url.get(s.id) && s.status === "planlandi" && <> · <a className="text-action-text underline" href={url.get(s.id)} target="_blank" rel="noopener noreferrer">Görüşme bağlantısı<span className="sr-only"> (yeni sekmede açılır)</span></a></>}</span>
                 {s.status === "planlandi" && (
                   <span className="flex flex-wrap gap-2">
                     {new Date(s.starts_at) <= now && <>
@@ -80,10 +80,11 @@ export default async function KocOgrenci({ params }: { params: Promise<{ id: str
           <ActionForm action={coachAddTask} submit="Görevi ekle" resetOnOk>
             <input type="hidden" name="student" value={id} />
             <Input name="title" label="Görev" required maxLength={200} />
-            <Textarea name="details" label="Ayrıntı" rows={3} />
+            <Textarea name="details" label="Ayrıntı" rows={3} maxLength={2000} />
             <Input name="due" type="date" label="Son tarih" />
           </ActionForm>
         </div>
+        {(tasks ?? []).length === 0 && <Empty>Henüz görev yok.</Empty>}
         <ul className="grid gap-2">
           {(tasks ?? []).map((t) => (
             <li key={t.id} className="rounded-2xl border border-line px-4 py-3">{t.done_at ? "✓ " : ""}<b>{t.title}</b>{t.due_on && <span className="text-muted"> · son tarih {new Date(t.due_on).toLocaleDateString("tr-TR")}</span>}</li>
@@ -98,9 +99,10 @@ export default async function KocOgrenci({ params }: { params: Promise<{ id: str
           <ActionForm action={coachSaveDraft} submit="Taslak olarak kaydet" resetOnOk>
             <input type="hidden" name="student" value={id} />
             <Select name="audience" label="Kime" required options={[["ogrenci", "Öğrenciye geri bildirim"], ["veli", "Veliye ilerleme özeti"]]} />
-            <Textarea name="body" label="Metin" required rows={5} hint="Sağlık, tanı, ilaç ya da psikolojik değerlendirme yazmayın." />
+            <Textarea name="body" label="Metin" required rows={5} maxLength={4000} hint="En fazla 4000 karakter. Sağlık, tanı, ilaç ya da psikolojik değerlendirme yazmayın." />
           </ActionForm>
         </div>
+        {(notes ?? []).length === 0 && <Empty>Henüz taslak ya da paylaşılmış not yok.</Empty>}
         <ul className="grid gap-3">
           {(notes ?? []).map((n) => (
             <li key={n.id} className={`rounded-3xl p-5 ${n.status === "taslak" ? "border-2 border-dashed border-line" : "bg-paper"}`}>

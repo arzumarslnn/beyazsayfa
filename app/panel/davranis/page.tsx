@@ -26,7 +26,7 @@ export default async function Page() {
               </Link>
             ); })}
         </div>
-      ) : <Empty>Henüz bir programınız yok. <Link href="/panel/davranis/yeni" className="font-bold text-action">İlk programı başlatın →</Link></Empty>}
+      ) : <Empty>Henüz bir programınız yok. <Link href="/panel/davranis/yeni" className="font-bold text-action-text">İlk programı başlatın →</Link></Empty>}
     </>
   );
 }

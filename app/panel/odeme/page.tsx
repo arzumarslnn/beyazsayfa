@@ -17,12 +17,13 @@ export default async function OdemeSonuc({ searchParams }: { searchParams: Promi
   const me = await getMe();
   const [t, d, c] = MSG[(durum as keyof typeof MSG) in MSG ? (durum as keyof typeof MSG) : "hata"];
   return (
-    <div className={`${c} rounded-3xl p-8`}>
+    <div role="status" className={`${c} rounded-3xl p-8`}>
       <h1 className="text-3xl">{t}</h1>
       <p className="mt-3 text-lg">{d}</p>
       {durum === "beklemede" && siparis && /^[0-9a-f-]{36}$/i.test(siparis) && (
         <form action={recheckMyOrder.bind(null, siparis)} className="mt-6"><button className="btn-ghost">Ödeme durumunu yeniden kontrol et</button></form>
       )}
+      {durum !== "tamam" && <p className="mt-3"><Link className="font-bold underline" href="/iletisim">Bize ulaşın</Link></p>}
       <Link className="btn-primary mt-6 inline-block" href={me?.role === "veli" ? "/panel/ailem" : "/panel/seanslarim"}>Devam et</Link>
     </div>
   );

@@ -19,6 +19,7 @@ export default {
         line: v("line"),
         action: v("action"),
         "action-ink": v("action-ink"),
+        "action-text": v("action-text"),
         accent: v("accent"),
         leaf: v("leaf"),
         ok: v("ok"),

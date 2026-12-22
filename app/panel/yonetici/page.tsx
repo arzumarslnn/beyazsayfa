@@ -63,7 +63,12 @@ export default async function Yonetici() {
         )}
       </PanelTitle>
 
-      <section className="grid gap-4">
+      <nav aria-label="Bölümler" className="mb-8 flex flex-wrap gap-2 text-sm font-semibold">
+        {[["davet", "Veli daveti"], ["atama", "Koç atama"], ["roller", "Roller"], ["paketler", "Paketler"], ["siparisler", "Siparişler"], ["mutabakat", "Ödeme mutabakatı"], ["iade", "İade"], ["veri", "Veri talepleri"], ["kayit", "İşlem kaydı"]].map(([id, l]) => (
+          <a key={id} href={`#${id}`} className="rounded-full bg-paper px-3 py-1.5 hover:bg-blush">{l}</a>
+        ))}
+      </nav>
+      <section id="davet" className="grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Veli doğrulama ve davet</h2>
         <Privacy>Veliyi yalnızca öğrenciyle ilişkisini (ve gerekiyorsa temsil yetkisini) kendiniz doğruladıktan sonra davet edin. E-posta adresi tutması tek başına yeterli değildir.</Privacy>
         <div className="rounded-3xl bg-paper p-5">
@@ -78,7 +83,7 @@ export default async function Yonetici() {
           <ul className="grid gap-2">
             {(links ?? []).map((l) => (
               <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
-                <span><b>{name.get(l.student_id)}</b> ↔ {l.guardian_id ? name.get(l.guardian_id) : l.invite_email} · {l.status === "active" ? "Aktif" : "Davet bekliyor"}
+                <span><b>{name.get(l.student_id)}</b> <span aria-hidden="true">↔</span><span className="sr-only">, velisi:</span> {l.guardian_id ? name.get(l.guardian_id) : l.invite_email} · {l.status === "active" ? "Aktif" : "Davet bekliyor"}
                   {l.adult_consent_at && " · reşit öğrenci onayladı"}</span>
                 <ActButton run={adminRevokeLink.bind(null, l.id)} confirmText="Bu veli bağlantısı kaldırılsın mı? Veli bu öğrencinin bilgilerini hemen göremez olur.">Kaldır</ActButton>
               </li>
@@ -98,7 +103,7 @@ export default async function Yonetici() {
         </div>
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="atama" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Koç atama</h2>
         <div className="rounded-3xl bg-paper p-5">
           <ActionForm action={adminAssign} submit="Koçu ata" resetOnOk>
@@ -109,14 +114,14 @@ export default async function Yonetici() {
         <ul className="grid gap-2">
           {(asg ?? []).map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
-              <span><b>{name.get(a.coach_id)}</b> → {name.get(a.student_id)}</span>
+              <span><b>{name.get(a.coach_id)}</b> <span aria-hidden="true">→</span><span className="sr-only">, öğrencisi:</span> {name.get(a.student_id)}</span>
               <ActButton run={adminEndAssignment.bind(null, a.id)} confirmText="Atama sonlandırılsın mı? Koç bu öğrenciyi hemen göremez olur.">Atamayı bitir</ActButton>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="roller" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Roller</h2>
         <p className="text-muted">Koç ve yönetici hesapları ilk girişte iki adımlı doğrulama kurmak zorundadır.</p>
         <div className="rounded-3xl bg-paper p-5">
@@ -135,7 +140,7 @@ export default async function Yonetici() {
         </ul>
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="paketler" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Paketler</h2>
         <p className="text-muted">Fiyatı değiştirmek yeni bir sürüm yayınlar. Önceden satın alanlar kendi sürümüyle devam eder.</p>
         <ul className="grid gap-2">
@@ -163,11 +168,11 @@ export default async function Yonetici() {
         </details>
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="siparisler" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Paket siparişleri</h2>
         {(orders ?? []).length === 0 ? <Empty>Henüz paket siparişi yok.</Empty> : (
           <div className="overflow-x-auto rounded-3xl border border-line">
-            <table className="w-full text-left">
+            <table className="w-full min-w-[720px] text-left"><caption className="sr-only">Paket siparişleri</caption>
               <thead className="bg-paper"><tr><th className="p-3">Tarih</th><th className="p-3">Paket</th><th className="p-3">Öğrenci</th><th className="p-3">Alan</th><th className="p-3">Tutar</th><th className="p-3">Durum</th></tr></thead>
               <tbody>
                 {(orders ?? []).map((o) => (
@@ -185,7 +190,7 @@ export default async function Yonetici() {
         <p className="text-sm text-muted">İade şimdilik iyzico panelinden elle yapılır; sistemden para iadesi başlatılmaz.</p>
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="mutabakat" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Ödeme mutabakatı</h2>
         <p className="text-muted">Son 7 gündeki başarısız siparişler, 15 dakikadan uzun süredir bekleyenler ve tutarı/ortamı tutmadığı için hak açılmamış siparişler. “Yeniden sorgula” ödemeyi iyzico'dan tekrar kontrol eder; doğrulanırsa hak açılır. Tutar uyuşmazlığında hak açılmaz: iyzico panelinden ödemeyi kontrol edip gerekiyorsa iade edin.</p>
         {(review ?? []).length === 0 ? <Empty>İnceleme bekleyen ödeme yok.</Empty> : (
@@ -202,7 +207,7 @@ export default async function Yonetici() {
         )}
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="iade" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">İade talepleri</h2>
         <p className="text-muted">Para iadesini önce iyzico panelinden yapın, sonra burada “İade edildi” diye kaydedin. Sistem kullanılmamış hakları kapatır; para hareketi başlatmaz.</p>
         {(refunds ?? []).length === 0 ? <Empty>Açık iade talebi yok.</Empty> : refunds!.map((r: any) => (
@@ -218,7 +223,7 @@ export default async function Yonetici() {
         ))}
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="veri" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">Kişisel veri talepleri</h2>
         <p className="text-muted">Talebi kişinin kayıtlı e-postasına yanıtlayın, sonra kapatın.</p>
         {(dataReqs ?? []).length === 0 ? <Empty>Açık talep yok.</Empty> : (
@@ -231,7 +236,7 @@ export default async function Yonetici() {
         )}
       </section>
 
-      <section className="mt-12 grid gap-4">
+      <section id="kayit" className="mt-12 grid scroll-mt-24 gap-4">
         <h2 className="text-2xl">İşlem kaydı</h2>
         <p className="text-muted">Kimin, ne zaman, hangi işlemi yaptığı. Not ve mesaj içerikleri kayda yazılmaz.</p>
         <ul className="grid gap-1 text-sm">

@@ -32,7 +32,7 @@ export function LoginForm() {
       <button className="btn-primary" disabled={busy}>{busy ? "Giriş yapılıyor…" : "Giriş yap"}</button>
       <div className="flex flex-wrap justify-between gap-2 text-sm font-semibold">
         <Link href="/sifremi-unuttum" className="text-muted hover:text-ink">Şifremi unuttum</Link>
-        <Link href={`/kayit${sp.get("sonra") ? `?sonra=${encodeURIComponent(sp.get("sonra")!)}` : ""}`} className="text-action">Hesabın yok mu? Üye ol</Link>
+        <Link href={`/kayit${sp.get("sonra") ? `?sonra=${encodeURIComponent(sp.get("sonra")!)}` : ""}`} className="text-action-text">Hesabın yok mu? Üye ol</Link>
       </div>
     </form>
   );
@@ -91,7 +91,7 @@ export function RegisterForm() {
       <Check name="kvkk" required><Link href="/yasal/kvkk" target="_blank" className="underline">KVKK aydınlatma metnini</Link> okudum ve kabul ediyorum.</Check>
       {err && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{err}</p>}
       <button className="btn-primary" disabled={busy}>{busy ? "Hesap açılıyor…" : "Üye ol"}</button>
-      <p className="text-sm font-semibold text-muted">Zaten üye misin? <Link href={`/giris${sp.get("sonra") ? `?sonra=${encodeURIComponent(sp.get("sonra")!)}` : ""}`} className="text-action">Giriş yap</Link></p>
+      <p className="text-sm font-semibold text-muted">Zaten üye misin? <Link href={`/giris${sp.get("sonra") ? `?sonra=${encodeURIComponent(sp.get("sonra")!)}` : ""}`} className="text-action-text">Giriş yap</Link></p>
     </form>
   );
 }

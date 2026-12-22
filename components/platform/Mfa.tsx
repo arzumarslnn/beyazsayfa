@@ -33,7 +33,7 @@ export default function Mfa({ next }: { next?: string }) {
     router.push(safePath(next)); router.refresh();
   }
 
-  if (!state.mode) return <p className="text-muted">{err || "Hazırlanıyor…"}</p>;
+  if (!state.mode) return err ? <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{err}</p> : <p role="status" aria-live="polite" className="text-muted">Hazırlanıyor…</p>;
   return (
     <form onSubmit={submit} className="grid max-w-md gap-4">
       {state.mode === "kur" && (
@@ -47,9 +47,9 @@ export default function Mfa({ next }: { next?: string }) {
         </div>
       )}
       <label className="field" htmlFor="mfa-code"><span>Doğrulama kodu</span>
-        <input id="mfa-code" className="input tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+        <input id="mfa-code" className="input tracking-[0.4em]" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required aria-describedby={err ? "mfa-err" : undefined} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
       </label>
-      {err && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{err}</p>}
+      {err && <p id="mfa-err" role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{err}</p>}
       <div><button className="btn-primary" disabled={busy}>{busy ? "Kontrol ediliyor…" : "Doğrula"}</button></div>
     </form>
   );

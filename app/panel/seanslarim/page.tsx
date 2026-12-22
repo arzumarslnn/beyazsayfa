@@ -37,7 +37,7 @@ export default async function Seanslarim() {
         {upcoming.length === 0 ? <Empty>Planlanmış seansın yok.</Empty> : upcoming.map((s) => (
           <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper px-4 py-3">
             <span><b>{trDateTime(s.starts_at)}</b> · {SESSION_KIND[s.kind as keyof typeof SESSION_KIND]}</span>
-            {url.get(s.id) && <a className="btn-primary text-sm" href={url.get(s.id)} target="_blank" rel="noopener noreferrer">Görüşmeye katıl</a>}
+            {url.get(s.id) && <a className="btn-primary text-sm" href={url.get(s.id)} target="_blank" rel="noopener noreferrer">Görüşmeye katıl<span className="sr-only"> (yeni sekmede açılır)</span></a>}
           </div>
         ))}
       </section>
@@ -45,8 +45,8 @@ export default async function Seanslarim() {
       <section className="mt-10 grid gap-3">
         <h2 className="text-2xl">Görevlerim</h2>
         {(tasks ?? []).length === 0 ? <Empty>Koçun henüz görev eklemedi.</Empty> : tasks!.map((t) => (
-          <div key={t.id} className={`flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line px-4 py-3 ${t.done_at ? "opacity-60" : ""}`}>
-            <span><b>{t.done_at ? "✓ " : ""}{t.title}</b>{t.due_on && <span className="text-muted"> · son tarih {new Date(t.due_on).toLocaleDateString("tr-TR")}</span>}{t.details && <span className="mt-1 block whitespace-pre-line text-muted">{t.details}</span>}</span>
+          <div key={t.id} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+            <span><b className={t.done_at ? "line-through" : ""}>{t.title}</b>{t.done_at && <span className="ml-2 chip bg-sage">Tamamlandı</span>}{t.due_on && <span className="text-muted"> · son tarih {new Date(t.due_on).toLocaleDateString("tr-TR")}</span>}{t.details && <span className="mt-1 block whitespace-pre-line text-muted">{t.details}</span>}</span>
             {!t.done_at && <ActButton run={studentCompleteTask.bind(null, t.id)} className="btn-primary text-sm">Tamamladım</ActButton>}
           </div>
         ))}

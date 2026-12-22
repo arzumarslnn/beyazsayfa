@@ -3,25 +3,25 @@ import type { Field } from "@/lib/forms";
 export function Input({ name, label, type = "text", required, hint, defaultValue, placeholder, ...rest }: { name: string; label: string; type?: string; required?: boolean; hint?: string; defaultValue?: string | number | null; placeholder?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "defaultValue">) {
   return (
     <label className="field">
-      <span>{label}{required && <span className="text-accent"> *</span>}</span>
+      <span>{label}{required && <span aria-hidden="true" className="text-action-text"> *</span>}</span>
       {hint && <span className="field-hint">{hint}</span>}
       <input name={name} type={type} required={required} defaultValue={defaultValue ?? undefined} placeholder={placeholder} className="input" {...rest} />
     </label>
   );
 }
-export function Textarea({ name, label, required, hint, defaultValue, rows = 4 }: { name: string; label: string; required?: boolean; hint?: string; defaultValue?: string; rows?: number }) {
+export function Textarea({ name, label, required, hint, defaultValue, rows = 4, maxLength }: { name: string; label: string; required?: boolean; hint?: string; defaultValue?: string; rows?: number; maxLength?: number }) {
   return (
     <label className="field">
-      <span>{label}{required && <span className="text-accent"> *</span>}</span>
+      <span>{label}{required && <span aria-hidden="true" className="text-action-text"> *</span>}</span>
       {hint && <span className="field-hint">{hint}</span>}
-      <textarea name={name} required={required} defaultValue={defaultValue} rows={rows} className="input resize-y" />
+      <textarea name={name} required={required} defaultValue={defaultValue} rows={rows} maxLength={maxLength} className="input resize-y" />
     </label>
   );
 }
 export function Select({ name, label, options, required, defaultValue }: { name: string; label: string; options: (string | [string, string])[]; required?: boolean; defaultValue?: string }) {
   return (
     <label className="field">
-      <span>{label}{required && <span className="text-accent"> *</span>}</span>
+      <span>{label}{required && <span aria-hidden="true" className="text-action-text"> *</span>}</span>
       <select name={name} required={required} defaultValue={defaultValue ?? (required ? "" : undefined)} className="input">
         {required && !defaultValue && <option value="" disabled>Seçin</option>}
         {options.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{l}</option>; })}
@@ -32,7 +32,7 @@ export function Select({ name, label, options, required, defaultValue }: { name:
 export function Scale({ name, label, required, defaultValue, low = "düşük", high = "yüksek" }: { name: string; label: string; required?: boolean; defaultValue?: string; low?: string; high?: string }) {
   return (
     <fieldset className="field">
-      <legend className="mb-1.5">{label}{required && <span className="text-accent"> *</span>} <span className="field-hint">(1 {low}, 5 {high})</span></legend>
+      <legend className="mb-1.5">{label}{required && <span aria-hidden="true" className="text-action-text"> *</span>} <span className="field-hint">(1 {low}, 5 {high})</span></legend>
       <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className="cursor-pointer">

@@ -10,9 +10,9 @@ export default function Page() {
         <h1 className="text-4xl md:text-5xl">Değerİz'e hoş geldin</h1>
         <p className="lead">Veli ve öğrenci ayrı hesap açar. Hesaplar bağlandığında veli, yalnızca öğrencinin paylaşmayı seçtiği sonuçları görür.</p>
         <ul className="mt-2 grid gap-3 text-lg">
-          {["Test sonuçlarının ayrıntılı analizi", "Davranış programı (ücretsiz)", "Formlar ve deneme takibi", "Eğitim ve paket fiyatları"].map((x) => <li key={x} className="flex gap-3"><span className="text-action">✓</span>{x}</li>)}
+          {["Test sonuçlarının ayrıntılı analizi", "Davranış programı (ücretsiz)", "Formlar ve deneme takibi", "Eğitim ve paket fiyatları"].map((x) => <li key={x} className="flex gap-3"><span className="text-action-text">✓</span>{x}</li>)}
         </ul>
-        {demoEnabled() && (<a href="/demo" className="mt-2 self-start font-bold text-action">Önce demo hesaplarla denemek ister misiniz? →</a>)}
+        {demoEnabled() && (<a href="/demo" className="mt-2 self-start font-bold text-action-text">Önce demo hesaplarla denemek ister misiniz? →</a>)}
       </div>
       <div className="card md:p-10"><Suspense><RegisterForm /></Suspense></div>
     </section>

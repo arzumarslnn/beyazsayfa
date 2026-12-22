@@ -1,0 +1,516 @@
+{
+  "page": "/kayit",
+  "tabOrder": [
+    {
+      "step": 1,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Değerİz"
+    },
+    {
+      "step": 2,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Öğrenci Koçluğu"
+    },
+    {
+      "step": 3,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Davranış Eğitimi ve Programı"
+    },
+    {
+      "step": 4,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Paketler"
+    },
+    {
+      "step": 5,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Testler"
+    },
+    {
+      "step": 6,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Hakkımızda"
+    },
+    {
+      "step": 7,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Blog"
+    },
+    {
+      "step": 8,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "İletişim"
+    },
+    {
+      "step": 9,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Giriş"
+    },
+    {
+      "step": 10,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Üye ol"
+    },
+    {
+      "step": 11,
+      "tag": "input",
+      "type": "radio",
+      "name": "role",
+      "text": ""
+    },
+    {
+      "step": 12,
+      "tag": "input",
+      "type": "text",
+      "name": "full_name",
+      "text": ""
+    },
+    {
+      "step": 13,
+      "tag": "input",
+      "type": "email",
+      "name": "email",
+      "text": ""
+    },
+    {
+      "step": 14,
+      "tag": "input",
+      "type": "password",
+      "name": "password",
+      "text": ""
+    },
+    {
+      "step": 15,
+      "tag": "input",
+      "type": "tel",
+      "name": "phone",
+      "text": ""
+    },
+    {
+      "step": 16,
+      "tag": "input",
+      "type": "checkbox",
+      "name": "kvkk",
+      "text": ""
+    },
+    {
+      "step": 17,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "KVKK aydınlatma metnini"
+    },
+    {
+      "step": 18,
+      "tag": "button",
+      "type": "submit",
+      "name": null,
+      "text": "Üye ol"
+    }
+  ],
+  "reached": {
+    "role-radio": {
+      "step": 11,
+      "screenshot": "focus/kayit-11-role-radio.png",
+      "tag": "input",
+      "type": "radio",
+      "name": "role",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 864,
+        "y": 185,
+        "w": 1,
+        "h": 1
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": true,
+      "labelChangedOnFocus": true,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        "label": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgb(247, 245, 240)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgb(247, 245, 240)"
+        }
+      }
+    },
+    "full_name": {
+      "step": 12,
+      "screenshot": "focus/kayit-12-full_name.png",
+      "tag": "input",
+      "type": "text",
+      "name": "full_name",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 785,
+        "y": 278,
+        "w": 438,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgba(31, 42, 68, 0.6)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "email": {
+      "step": 13,
+      "screenshot": "focus/kayit-13-email.png",
+      "tag": "input",
+      "type": "email",
+      "name": "email",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 785,
+        "y": 379,
+        "w": 438,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgba(31, 42, 68, 0.6)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "password": {
+      "step": 14,
+      "screenshot": "focus/kayit-14-password.png",
+      "tag": "input",
+      "type": "password",
+      "name": "password",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 785,
+        "y": 505,
+        "w": 438,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgba(31, 42, 68, 0.6)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "phone": {
+      "step": 15,
+      "screenshot": "focus/kayit-15-phone.png",
+      "tag": "input",
+      "type": "tel",
+      "name": "phone",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 785,
+        "y": 632,
+        "w": 438,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgba(31, 42, 68, 0.6)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "kvkk": {
+      "step": 16,
+      "screenshot": "focus/kayit-16-kvkk.png",
+      "tag": "input",
+      "type": "checkbox",
+      "name": "kvkk",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 785,
+        "y": 703,
+        "w": 20,
+        "h": 20
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgba(0, 0, 0, 0)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "submit": {
+      "step": 18,
+      "screenshot": "focus/kayit-18-submit.png",
+      "tag": "button",
+      "type": "submit",
+      "name": null,
+      "text": "Üye ol",
+      "id": null,
+      "rect": {
+        "x": 785,
+        "y": 769,
+        "w": 438,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgb(232, 119, 46)"
+        },
+        "label": null
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgb(232, 119, 46)"
+        },
+        "label": null
+      }
+    }
+  },
+  "roleAfterArrow": "ogrenci",
+  "roleFocus": {
+    "tag": "input",
+    "type": "radio",
+    "name": "role",
+    "text": "",
+    "id": null,
+    "rect": {
+      "x": 1063,
+      "y": 185,
+      "w": 1,
+      "h": 1
+    },
+    "outlineVisible": true,
+    "styleChangedOnFocus": null,
+    "tiny": true,
+    "labelChangedOnFocus": null,
+    "visibleIndicator": false,
+    "focused": {
+      "self": {
+        "outline": "solid 3px rgb(31, 42, 68)",
+        "boxShadow": "none",
+        "border": "rgb(31, 42, 68)",
+        "bg": "rgba(0, 0, 0, 0)"
+      },
+      "label": {
+        "outline": "solid 3px rgb(31, 42, 68)",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px",
+        "border": "rgb(229, 231, 235)",
+        "bg": "rgb(247, 245, 240)"
+      }
+    },
+    "blurred": null
+  },
+  "gradeReached": true,
+  "shiftTabFromSubmit": "A",
+  "enterSubmitRequests": [
+    "POST https://example.supabase.co/auth/v1/signup?redirect_to=http%3A%2F%2Flocalhost%3A3400%2Fauth%2Fcallback%3Fsonra%3D%252Fpanel"
+  ],
+  "alertAfterEnter": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+  "cspViolations": [],
+  "consoleAndErrors": [
+    {
+      "kind": "requestfailed",
+      "text": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+      "url": "https://example.supabase.co/auth/v1/signup?redirect_to=http%3A%2F%2Flocalhost%3A3400%2Fauth%2Fcallback%3Fsonra%3D%252Fpanel"
+    }
+  ]
+}

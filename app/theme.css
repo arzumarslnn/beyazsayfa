@@ -29,6 +29,7 @@
   /* Düğmeler ve vurgular */
   --action: 232 119 46;     /* Canlı mavi: ana düğmeler (#2F6BFF) */
   --action-ink: 31 42 68;
+  --action-text: 166 74 20;  /* Turuncunun metin için koyu tonu (açık zeminde WCAG AA) */
   --leaf: 180 82 26;       /* Canlı yeşil: başlık vurgusu, işaretler (#10B981) */
   --accent: 232 119 46;     /* Turuncu: küçük vurgular (#FF7A2F) */
 

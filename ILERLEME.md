@@ -20,8 +20,8 @@ Son güncelleme: 22 Aralık 2026 · Dal: `platform-v2` · main'e birleştirilmed
 | Satış anahtarı (varsayılan kapalı), not geri çekme | Lider | Tamam (yerel) | 2 test | — | — |
 | MFA (koç/yönetici) | Lider | Veritabanı tarafı doğrulandı | Senaryo 08 (DB) | Arayüz girişle denenmedi | Test projesinde dene |
 | Ekranlar (yönetici, koç, veli, öğrenci, satın alma) | Lider + UX agent'ı | Derleniyor; giriş yapılarak denenmedi | `next build`; UX incelemesi 37 bulgu, önemlileri düzeltildi | Yerel giriş servisi yok | Test projesinde uçtan uca |
-| Site envanteri, erişilebilirlik | UX agent'ı | Tamam | `docs/SITE_ENVANTERI.md` | Fiyatlar iki kaynakta (catalog.ts ve veritabanı) | Paket kararlarından sonra tekleştir |
-| Bağımsız güvenlik incelemesi (2 tur) | Güvenlik agent'ı | Tamam | `docs/GUVENLIK_INCELEMESI.md` | Canlıdaki demo hesaplar | Sahibin izniyle sil |
+| Site envanteri, erişilebilirlik | UX agent'ı (inceleme) + lider (düzeltme) | 37 bulgunun büyük kısmı düzeltildi; Playwright 18/18 | `docs/SITE_ENVANTERI.md` | Fiyatlar iki kaynakta (catalog.ts ve veritabanı) | Paket kararlarından sonra tekleştir |
+| Bağımsız güvenlik incelemesi (2 tur) | Güvenlik agent'ı | Tamam | `docs/GUVENLIK_INCELEMESI.md` | — | Canlı demo hesaplar sahibin onayıyla silindi (22.12.2026, kalan 0) |
 | Hukuki sorular | Güvenlik agent'ı | Taslak sorular hazır | Aynı belge, kaynaklı | Hukukçu | Teklif al |
 | Satın alma rehberi ve bütçe | Satın alma agent'ı | Tamam | `docs/SATIN_ALMA_REHBERI.md`, `docs/BUTCE.csv` | Sahibin elindeki hizmetler bilinmiyor | Sahip hizmet listesini yazsın |
 | Ortamlar, yedek, izleme, olay müdahalesi | Altyapı agent'ı | Tamam (plan) | `docs/OPERASYON.md` | Hesaplara erişim yok | Sahibin hesap işleri |

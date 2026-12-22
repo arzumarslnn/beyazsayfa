@@ -13,11 +13,11 @@ export function ActButton({ run, children, confirmText, className = "btn-ghost b
       {asking ? (
         <span role="group" aria-label="Onay" className="flex flex-wrap items-center gap-2 rounded-2xl bg-butter px-3 py-2">
           <span className="text-sm font-semibold">{confirmText}</span>
-          <button type="button" autoFocus disabled={pending} className="btn-primary btn-sm" onClick={go}>{pending ? "…" : "Evet"}</button>
+          <button type="button" autoFocus disabled={pending} className="btn-primary btn-sm" onClick={go}>{pending ? "İşleniyor…" : "Evet"}</button>
           <button type="button" disabled={pending} className="btn-ghost btn-sm" onClick={() => setAsking(false)}>Vazgeç</button>
         </span>
       ) : (
-        <button type="button" disabled={pending} className={className} onClick={() => (confirmText ? setAsking(true) : go())}>{pending ? "…" : children}</button>
+        <button type="button" disabled={pending} aria-busy={pending} className={className} onClick={() => (confirmText ? setAsking(true) : go())}>{pending ? "İşleniyor…" : children}</button>
       )}
       {err && <span role="alert" className="rounded-xl bg-blush px-3 py-1 text-sm font-semibold">{err}</span>}
     </span>

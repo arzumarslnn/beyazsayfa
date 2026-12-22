@@ -1,0 +1,31 @@
+{
+  "path": "/giris",
+  "viewport": "1440x900",
+  "status": 200,
+  "screenshot": "screens/giris-1440x900.png",
+  "title": "Giriş yap · Değerİz",
+  "horizontalOverflowPx": 0,
+  "cspHeaderPresent": true,
+  "cspViolations": [],
+  "consoleAndErrors": [
+    {
+      "kind": "requestfailed",
+      "text": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    },
+    {
+      "kind": "http.500",
+      "text": "http://localhost:3400/_next/image?url=https%3A%2F%2Fimages.pexels.com%2Fphotos%2F7469292%2Fpexels-photo-7469292.jpeg%3Fauto%3Dcompress%26cs%3Dtinysrgb%26w%3D1600&w=750&q=75"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "http://localhost:3400/_next/image?url=https%3A%2F%2Fimages.pexels.com%2Fphotos%2F7469292%2Fpexels-photo-7469292.jpeg%3Fauto%3Dcompress%26cs%3Dtinysrgb%26w%3D1600&w=750&q=75"
+    }
+  ],
+  "blockedSupabaseRequests": []
+}

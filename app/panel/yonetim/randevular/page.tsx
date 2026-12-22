@@ -21,7 +21,7 @@ export default async function Page() {
       <div><b className="font-display text-2xl tabular-nums">{a.slot_time || a.time_slot || "—"}</b><p className="text-sm text-muted">{a.pref_date ? trDate(a.pref_date) : "Tarih yok"}</p></div>
       <div><b className="font-display text-xl">{a.name}</b> <span className="text-muted">· {a.who}</span>
         <p className="text-[15px]">{a.phone}{a.email ? ` · ${a.email}` : ""}</p>
-        <a href={`https://wa.me/${toWaNumber(a.phone)}`} target="_blank" rel="noopener" className="text-sm font-bold text-action">WhatsApp'tan yaz →</a></div>
+        <a href={`https://wa.me/${toWaNumber(a.phone)}`} target="_blank" rel="noopener" className="text-sm font-bold text-action-text">WhatsApp'tan yaz →</a></div>
       <div className="text-[15px]"><b>{a.topic}</b>{a.note && <p className="mt-1">{a.note}</p>}</div>
       <StatusButtons options={["Yeni", "Arandı", "Randevu verildi", "Kapandı"]} current={a.status} onSet={setAppointmentStatus.bind(null, a.id)} />
     </div>

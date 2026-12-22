@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, startTransition } from "react";
 import type { ActionState } from "@/app/actions";
 
 type Props = {
@@ -18,7 +18,8 @@ export default function ActionForm({ action, children, submit, className = "grid
   useEffect(() => { if (state?.ok && resetOnOk) ref.current?.reset(); }, [state, resetOnOk]);
   if (state?.ok && okView) return <>{okView}</>;
   return (
-    <form ref={ref} action={formAction} className={className}>
+    <form ref={ref} className={className} aria-busy={pending}
+      onSubmit={(e) => { e.preventDefault(); if (pending) return; const fd = new FormData(e.currentTarget); startTransition(() => formAction(fd)); }}>
       {children}
       {state?.error && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{state.error}</p>}
       {state?.ok && state.msg && <p role="status" className="rounded-2xl bg-sage px-4 py-3 font-semibold">{state.msg}</p>}
@@ -28,7 +29,7 @@ export default function ActionForm({ action, children, submit, className = "grid
           <div><button type="button" className="btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(state.data)}>Bağlantıyı kopyala</button></div>
         </div>
       )}
-      <div><button type="submit" disabled={pending} className={submitClass}>{pending ? "Gönderiliyor…" : submit}</button></div>
+      <div><button type="submit" disabled={pending} className={submitClass}>{pending ? "İşleniyor…" : submit}</button></div>
     </form>
   );
 }

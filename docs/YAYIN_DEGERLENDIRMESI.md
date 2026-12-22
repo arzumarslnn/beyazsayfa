@@ -39,7 +39,7 @@ Son birleşik sürümün (918e303) yeniden testi sürüyor.
 
 **Bağımsız güvenlik incelemesi (2 tur):**
 - Kod tarafında açık **kritik ya da yüksek bulgu kalmadı**.
-- Tek kritik madde canlıdaki demo hesaplar; aşağıdaki "Yayını engelliyor" tablosunda.
+- Tek kritik madde canlıdaki demo hesaplardı; sahibin onayıyla silindi.
 
 ## Yalnızca örnek verilerle denendi
 
@@ -50,7 +50,7 @@ Son birleşik sürümün (918e303) yeniden testi sürüyor.
 ## Kontrol edilemedi
 
 - Giriş yapılan ekranlar, iki adımlı doğrulama ekranı, şifre kurtarma, ortak cihazda hesap değiştirme (08, 09'un giriş gerektiren kısmı). Yerelde giriş servisi kurulamadı.
-- Canlıda test hesabı kalmadığının kontrolü (10). Canlıda 3 demo hesap var.
+- Canlıda test hesabı kalmadığının kontrolü (10): demo hesaplar silindi (0 kaldı). Yeni sürüm yayına alınınca yeniden kontrol edilecek.
 - Canlıdaki `share_item` fonksiyonu ve depoda olmayan eski tabloların kuralları.
 - E-posta teslimi, alan adı, HTTPS, izleme, iyzico başvuru şartlarının güncelliği.
 - OWASP ASVS 5.0 Seviye 2'nin tamamı. Durum tablosu `docs/GUVENLIK_INCELEMESI.md` içinde; kontrol edilmeyen maddeler için uygunluk iddiası yok.
@@ -60,7 +60,7 @@ Son birleşik sürümün (918e303) yeniden testi sürüyor.
 
 | Engel | Kim | Ne yapacak | Nasıl anlaşılacak |
 |---|---|---|---|
-| Canlıda demo hesaplar (kritik) | Sahip izin verir, lider uygular | 3 demo hesabı canlı veritabanından siler | Salt okunur sorguda demo hesap sayısı 0 olur |
+| ~~Canlıda demo hesaplar (kritik)~~ **Giderildi, 22.12.2026 17:33** | Sahip izin verdi, lider uyguladı | 3 demo hesap ve onlara ait deneme kayıtları silindi | Sorguda demo hesap sayısı 0, kalan kullanıcı 1 |
 | Paket kuralları belirsiz | Sahip | Tam paketin süre ve seans sayısını, seans türlerinin sayılma şeklini, iptal ve iade kuralını onaylar | Yönetici ekranında paket sürümleri yayınlanır; herkese açık fiyat sayfası tek kaynağa bağlanır |
 | Test ortamı yok | Sahip izin verir, lider kurar | Ücretsiz ayrı Supabase projesi açılır, geçişler uygulanır, 10 dakikalık prova yapılır | `docs/PROVA.md`'deki her satırın beklenen sonucu görülür |
 | iyzico hesabı ve sandbox testleri | Sahip başvurur, lider test eder | Başvuru yapılır; sandbox'ta başarılı, başarısız ve 3D iptal ödemeleri ile tekrar bildirim denenir | Her senaryonun sonucu test raporunda "geçti" olur |

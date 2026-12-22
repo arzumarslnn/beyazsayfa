@@ -1,0 +1,263 @@
+{
+  "page": "/giris",
+  "tabOrder": [
+    {
+      "step": 1,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Değerİz"
+    },
+    {
+      "step": 2,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Öğrenci Koçluğu"
+    },
+    {
+      "step": 3,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Davranış Eğitimi ve Programı"
+    },
+    {
+      "step": 4,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Paketler"
+    },
+    {
+      "step": 5,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Testler"
+    },
+    {
+      "step": 6,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Hakkımızda"
+    },
+    {
+      "step": 7,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Blog"
+    },
+    {
+      "step": 8,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "İletişim"
+    },
+    {
+      "step": 9,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Giriş"
+    },
+    {
+      "step": 10,
+      "tag": "a",
+      "type": null,
+      "name": null,
+      "text": "Üye ol"
+    },
+    {
+      "step": 11,
+      "tag": "input",
+      "type": "email",
+      "name": "email",
+      "text": ""
+    },
+    {
+      "step": 12,
+      "tag": "input",
+      "type": "password",
+      "name": "password",
+      "text": ""
+    },
+    {
+      "step": 13,
+      "tag": "button",
+      "type": "submit",
+      "name": null,
+      "text": "Giriş yap"
+    }
+  ],
+  "reached": {
+    "email": {
+      "step": 11,
+      "screenshot": "focus/giris-11-email.png",
+      "tag": "input",
+      "type": "email",
+      "name": "email",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 212,
+        "y": 403,
+        "w": 448,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgba(31, 42, 68, 0.6)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "password": {
+      "step": 12,
+      "screenshot": "focus/giris-12-password.png",
+      "tag": "input",
+      "type": "password",
+      "name": "password",
+      "text": "",
+      "id": null,
+      "rect": {
+        "x": 212,
+        "y": 504,
+        "w": 448,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(31, 42, 68)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgba(31, 42, 68, 0.6)",
+          "bg": "rgb(247, 245, 240)"
+        },
+        "label": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      }
+    },
+    "submit": {
+      "step": 13,
+      "screenshot": "focus/giris-13-submit.png",
+      "tag": "button",
+      "type": "submit",
+      "name": null,
+      "text": "Giriş yap",
+      "id": null,
+      "rect": {
+        "x": 212,
+        "y": 571,
+        "w": 448,
+        "h": 51
+      },
+      "outlineVisible": true,
+      "styleChangedOnFocus": true,
+      "tiny": false,
+      "labelChangedOnFocus": false,
+      "visibleIndicator": true,
+      "focused": {
+        "self": {
+          "outline": "solid 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgb(232, 119, 46)"
+        },
+        "label": null
+      },
+      "blurred": {
+        "self": {
+          "outline": "none 3px rgb(31, 42, 68)",
+          "boxShadow": "none",
+          "border": "rgb(229, 231, 235)",
+          "bg": "rgb(232, 119, 46)"
+        },
+        "label": null
+      }
+    }
+  },
+  "shiftTabFromSubmit": "password",
+  "enterSubmitRequests": [
+    "POST https://example.supabase.co/auth/v1/token?grant_type=password"
+  ],
+  "alertAfterEnter": "Bir sorun oluştu. Lütfen tekrar deneyin.",
+  "cspViolations": [],
+  "consoleAndErrors": [
+    {
+      "kind": "requestfailed",
+      "text": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap net::ERR_TUNNEL_CONNECTION_FAILED"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+      "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    },
+    {
+      "kind": "http.500",
+      "text": "http://localhost:3400/_next/image?url=https%3A%2F%2Fimages.pexels.com%2Fphotos%2F7469292%2Fpexels-photo-7469292.jpeg%3Fauto%3Dcompress%26cs%3Dtinysrgb%26w%3D1600&w=750&q=75"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "url": "http://localhost:3400/_next/image?url=https%3A%2F%2Fimages.pexels.com%2Fphotos%2F7469292%2Fpexels-photo-7469292.jpeg%3Fauto%3Dcompress%26cs%3Dtinysrgb%26w%3D1600&w=750&q=75"
+    },
+    {
+      "kind": "console.error",
+      "text": "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+      "url": "https://example.supabase.co/auth/v1/token?grant_type=password"
+    }
+  ]
+}

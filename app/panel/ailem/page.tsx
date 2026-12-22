@@ -18,7 +18,10 @@ export default async function Ailem({ searchParams }: { searchParams: Promise<{ 
   if (!ids.length) return (
     <>
       <PanelTitle title="Çocuğum" />
-      <Empty>Henüz hesabınıza bağlı bir öğrenci yok. Ön görüşmeden sonra size özel bir davet bağlantısı gönderiyoruz; bağlantıyı açtığınızda çocuğunuzun bilgileri burada görünür.</Empty>
+      <Empty>
+        <p>Henüz hesabınıza bağlı bir öğrenci yok. Ön görüşmeden sonra size özel bir davet bağlantısı gönderiyoruz; bağlantıyı açtığınızda çocuğunuzun bilgileri burada görünür.</p>
+        <Link href="/iletisim" className="btn-primary mt-4 inline-flex">Ücretsiz ön görüşme randevusu al</Link>
+      </Empty>
     </>
   );
   const { data: kids } = await supabase.from("profiles").select("id,full_name,grade").in("id", ids).order("full_name");
@@ -69,6 +72,7 @@ export default async function Ailem({ searchParams }: { searchParams: Promise<{ 
         <section className="mt-10 grid gap-3">
           <h2 className="text-2xl">Paket satın al</h2>
           <p className="text-muted">Satın alacağınız paket <b>{cur.full_name}</b> için tanımlanır.</p>
+          {(versions ?? []).length === 0 && <Empty>Şu anda satışta paket yok. Bilgi için bizimle iletişime geçin.</Empty>}
           <div className="grid gap-3 md:grid-cols-2">
             {(versions ?? []).map((v: any) => (
               <Link key={v.id} href={`/satin-al/${v.id}?ogrenci=${cur.id}`} className="rounded-3xl border-2 border-line p-5 hover:border-action">

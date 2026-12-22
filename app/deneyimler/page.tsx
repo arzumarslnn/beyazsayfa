@@ -19,7 +19,7 @@ export default async function Page() {
           <h2 className="text-3xl">Deneyiminizi paylaşın</h2>
           <p className="text-muted">Yazarak anlatabilir, telefonunuzla çektiğiniz kısa bir videoyu yükleyebilir ya da YouTube bağlantısı ekleyebilirsiniz.</p>
           {me ? <TestimonialForm userId={me.id} /> : (
-            <p className="text-muted">Deneyiminizi paylaşmak için <Link href="/giris?sonra=/deneyimler%23paylas" className="font-bold text-action">giriş yapın</Link>. Paylaşımlar yönetim onayından sonra yayınlanır.</p>
+            <p className="text-muted">Deneyiminizi paylaşmak için <Link href="/giris?sonra=/deneyimler%23paylas" className="font-bold text-action-text">giriş yapın</Link>. Paylaşımlar yönetim onayından sonra yayınlanır.</p>
           )}
         </div>
       </section>
