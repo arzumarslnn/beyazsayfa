@@ -272,34 +272,11 @@ export async function deleteAbc(id: string, programId: string) {
 }
 
 /* ---------------- Ödeme ---------------- */
-export async function startCheckout(_: ActionState, f: FormData): Promise<ActionState> {
-  const me = await requireMe();
-  const p = productByKey(str(f, "product", 40));
-  if (!p) return { error: "Ürün bulunamadı." };
-  // Koçluk paketleri yeni akışla (öğrenciye bağlı, seans haklı) satılır; burada yalnızca testler kalır.
-  if (p.kind !== "test") return { error: "Paketler, ön görüşmeden sonra panelinizden satın alınır." };
-  if (!iyzicoReady()) return { error: "Online ödeme henüz aktif değil. Havale ile satın almak için bize WhatsApp'tan yazın." };
-  const admin = createServiceClient();
-  if (!admin) return { error: "Ödeme altyapısı yapılandırılmamış (SUPABASE_SERVICE_ROLE_KEY)." };
-  const buyer = {
-    name: str(f, "name", 60), surname: str(f, "surname", 60), email: me.email, phone: str(f, "phone", 20),
-    identityNumber: str(f, "tckn", 11), address: str(f, "address", 300), city: str(f, "city", 60),
-    ip: ((await headers()).get("x-forwarded-for") || "85.34.78.112").split(",")[0].trim(),
-  };
-  if (!buyer.name || !buyer.surname || !buyer.address || !buyer.city || !/^\d{11}$/.test(buyer.identityNumber)) return { error: "Lütfen ad, soyad, 11 haneli T.C. kimlik no, adres ve şehir alanlarını doldurun." };
-  if (!f.get("sozlesme")) return { error: "Mesafeli satış sözleşmesini onaylayın." };
-  const { data: order, error } = await admin.from("orders").insert({ user_id: me.id, product_key: p.key, product_title: p.title, amount: p.price }).select("id").single();
-  if (error || !order) return { error: "Sipariş oluşturulamadı." };
-  const res = await initCheckout({
-    orderId: order.id, price: p.price, title: p.title, category: "Test", userId: me.id, buyer,
-    callbackUrl: `${SITE.url}/api/odeme/sonuc`,
-  });
-  if (res.status !== "success" || !res.paymentPageUrl) {
-    await admin.from("orders").update({ status: "basarisiz" }).eq("id", order.id);
-    return { error: "Ödeme sayfası açılamadı. Lütfen biraz sonra tekrar deneyin; kartınızdan çekim yapılmadı." };
-  }
-  await admin.from("orders").update({ iyzico_token: res.token }).eq("id", order.id);
-  redirect(res.paymentPageUrl);
+export async function startCheckout(_: ActionState, _f: FormData): Promise<ActionState> {
+  await requireMe();
+  // Eski tek ürün satış yolu kapalı: koçluk paketleri yeni akışla (öğrenciye bağlı, seans haklı, ortam kontrollü) satılır.
+  // Testlerin ayrı satışı fiyatı onaylanınca yeni akışa taşınacak.
+  return { error: "Bu ürün şu anda online satışta değil. Paketler ön görüşmeden sonra panelinizden satın alınır." };
 }
 
 /* ---------------- Yönetim ---------------- */

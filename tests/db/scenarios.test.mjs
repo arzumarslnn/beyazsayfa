@@ -445,3 +445,21 @@ test("Paylaşılmış not geri çekilince alıcı göremez; başka koç geri çe
   await as(koc.id, "select public.retract_note($1)", [id]);
   assert.equal((await as(veli.id, "select count(*)::int n from public.notes"))[0].n, 0, "geri çekilen not görünmez");
 });
+
+test("Yeni tablolarda varsayılan yetkiler kapalı; iade talebinde yönetici notu talep sahibine görünmez", async () => {
+  const adm = await user("yonetici"), ogr = await user("ogrenci", { birth: "2012-01-01" }), veli = await user("veli");
+  await linkGuardian(adm, ogr, veli);
+  for (const t of ["invite_attempts", "payment_attempts"]) {
+    assert.match(await err(as(veli.id, `select * from public.${t}`)), /permission denied/, t);
+    assert.match(await err(anon(`select * from public.${t}`)), /permission denied/, t);
+  }
+  assert.ok(await err(as(veli.id, "insert into public.legal_acceptances (user_id, doc_key, doc_version) values ($1, 'kvkk', 'sahte')", [veli.id])), "onay kaydı elle yazılamaz");
+  assert.ok(await err(as(veli.id, "insert into public.data_requests (id, user_id, kind, created_at) values (gen_random_uuid(), $1, 'erisim', '2000-01-01')", [veli.id])), "id/created_at yazılamaz");
+  const [{ o }] = await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]);
+  await pay(o);
+  const [{ r }] = await as(veli.id, "select public.request_refund($1, 'neden') as r", [o]);
+  await as(adm.id, "select public.admin_resolve_refund($1, false, 'iç not')", [r]);
+  assert.match(await err(as(veli.id, "select admin_note from public.refund_requests")), /permission denied/);
+  assert.equal((await as(veli.id, "select status from public.refund_requests where id = $1", [r]))[0].status, "reddedildi");
+  assert.equal((await as(adm.id, "select admin_note from public.admin_refund_notes() where id = $1", [r]))[0].admin_note, "iç not");
+});

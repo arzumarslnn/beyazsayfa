@@ -155,17 +155,17 @@ test.describe("klavye erişimi 1440x900", () => {
 
   test("/giris: Tab ile e-posta, şifre ve gönder düğmesine ulaşılır; Shift+Tab geri döner; Enter gönderir", async ({ page }) => {
     const targets = [
-      { key: "email", selector: "#f-email" },
-      { key: "password", selector: "#f-password" },
+      { key: "email", selector: "form input[name=email]" },
+      { key: "password", selector: "form input[name=password]" },
       { key: "submit", selector: "form button:not([type=button])" },
     ];
     const { ins, order, reached } = await keyboardWalk(page, "/giris", targets);
     // Shift+Tab: gönder düğmesinden şifreye geri
     await page.locator("form button:not([type=button])").focus();
     await page.keyboard.press("Shift+Tab");
-    const backToPassword = await page.evaluate(() => document.activeElement?.id);
+    const backToPassword = await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name);
     // Enter: alanlar doldurulup şifre alanında Enter -> form gönderilir (Supabase isteği kesilir)
-    await page.locator("#f-email").focus();
+    await page.locator("form input[name=email]").focus();
     await page.keyboard.type("kurgusal-veli@ornek.test");
     await page.keyboard.press("Tab");
     await page.keyboard.type("Kurgusal-Sifre-123");
@@ -179,17 +179,17 @@ test.describe("klavye erişimi 1440x900", () => {
     writeFileSync(join(OUT, "e2e-klavye-giris.json"), JSON.stringify(r, null, 2));
     for (const t of targets) expect(reached[t.key], `${t.key} klavyeyle ulaşılabilir`).toBeTruthy();
     for (const t of targets) expect.soft(reached[t.key]?.visibleIndicator, `${t.key} görünür odak göstergesi`).toBe(true);
-    expect(backToPassword).toBe("f-password");
+    expect(backToPassword).toBe("password");
     expect(submitRequests.some((u) => /auth\/v1\/token/.test(u)), "Enter giriş isteğini tetikler").toBe(true);
   });
 
   test("/kayit: Tab ile tüm alanlara, onay kutusuna ve gönder düğmesine ulaşılır; Enter gönderir", async ({ page }) => {
     const targets = [
       { key: "role-radio", selector: "input[name=role]:checked" },
-      { key: "full_name", selector: "#f-full_name" },
-      { key: "email", selector: "#f-email" },
-      { key: "password", selector: "#f-password" },
-      { key: "phone", selector: "#f-phone" },
+      { key: "full_name", selector: "form input[name=full_name]" },
+      { key: "email", selector: "form input[name=email]" },
+      { key: "password", selector: "form input[name=password]" },
+      { key: "phone", selector: "form input[name=phone]" },
       { key: "kvkk", selector: "input[name=kvkk]" },
       { key: "submit", selector: "form button:not([type=button])" },
     ];
@@ -203,14 +203,14 @@ test.describe("klavye erişimi 1440x900", () => {
     let gradeReached = false;
     for (let i = 0; i < 12 && !gradeReached; i++) {
       await page.keyboard.press("Tab");
-      gradeReached = await page.evaluate(() => document.activeElement?.id === "f-grade");
+      gradeReached = await page.evaluate(() => (document.activeElement as HTMLInputElement | null)?.name === "grade");
     }
     // Shift+Tab: gönder düğmesinden geri -> önceki odaklanabilir öğe
     await page.locator("form button:not([type=button])").focus();
     await page.keyboard.press("Shift+Tab");
     const backFromSubmit = await page.evaluate(() => { const a = document.activeElement as HTMLInputElement; return a?.name || a?.tagName; });
     // Enter ile gönderim: alanları klavyeyle doldur, KVKK'yı Space ile işaretle, düğmede Enter
-    await page.locator("#f-full_name").focus(); await page.keyboard.type("Kurgusal Öğrenci");
+    await page.locator("form input[name=full_name]").focus(); await page.keyboard.type("Kurgusal Öğrenci");
     await page.keyboard.press("Tab"); await page.keyboard.type("kurgusal-ogrenci@ornek.test");
     await page.keyboard.press("Tab"); await page.keyboard.type("Kurgusal-Sifre-123");
     await page.locator("input[name=kvkk]").focus(); await page.keyboard.press("Space");

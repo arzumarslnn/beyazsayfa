@@ -16,7 +16,7 @@ Bu tablo, `supabase/migrations/20261222170000_platform_v2.sql` ve `2026122218000
 
 | Veri | Oluştur | Gör | Düzenle | Paylaş | Sil |
 |---|---|---|---|---|---|
-| Profil (ad, telefon, sınıf) | kayıt formu (rol yalnızca öğrenci/veli) | kendisi, V, K, Y | kendisi (ad, telefon, sınıf, bildirim); rol ve veli alanı düzenlenemez | — | — |
+| Profil (ad, telefon, sınıf) | kayıt formu (rol yalnızca öğrenci/veli) | kendisi, V, K, Y (doğum tarihi hariç) | kendisi (ad, telefon, sınıf, bildirim); rol ve veli alanı düzenlenemez | — | — |
 | Ek roller (koç, yönetici) | Y (ilk yönetici: S) | kendisi, Y | — | — | Y (kendi yöneticiliğini kaldıramaz) |
 | Veli bağlantısı | Y (veliyi doğruladıktan sonra davet) | Ö, V, Y | Ö: reşitse izin ver/geri al | — | Y: kaldır (erişim hemen kapanır) |
 | Veli daveti | Y | Y (yalnızca özet; bağlantının kendisi saklanmaz) | — | — | Y: kaldır |
@@ -30,11 +30,19 @@ Bu tablo, `supabase/migrations/20261222170000_platform_v2.sql` ve `2026122218000
 | Öğrenciye geri bildirim | K (taslak) | taslak: K; paylaşılmış: Ö, K | K: yalnızca taslakken | K | K: yalnızca taslakken |
 | Veliye ilerleme özeti | K (taslak) | taslak: K; paylaşılmış: V, K | K: yalnızca taslakken | K | K: yalnızca taslakken |
 | İşlem kaydı | sistem | Y | — | — | — |
-| Ödeme ortamı ayarı | — | Y | S (kurulum adımı) | — | — |
+| Doğum tarihi | Y | yalnızca Y (fonksiyonla) | Y | — | — |
+| Ödeme ortamı ve satış anahtarı | — | giriş yapan herkes | ortam: S; satış aç/kapat: Y | — | — |
+| Yasal metin sürümü ve onay kaydı | alan kişi (sipariş sırasında) | kendisi, Y | — | — | — |
+| İade talebi | alan kişi (ödenmiş siparişi için) | alan kişi (yönetici notu hariç), Y | Y: sonuçlandır (kalan hakları kapatır) | — | — |
+| Kişisel veri talebi | kendisi | kendisi, Y | Y: kapat | — | — |
+| Ödeme sayfası denemeleri, davet denemeleri | sistem | yalnızca S | — | — | — |
+| Paylaşılmış notu geri çekme | — | — | yazan K ya da Y | — | — |
+| Eski tablolar: görüşme sayacı, eski koç notları | Y (eski panel) | Y, K, Ö (kendi), V (doğrulanmış bağ) | Y | — | Y |
 
 **Bilinçli kapalı tutulanlar**
 
-- Yönetici, koçun paylaşılmamış taslaklarını göremez.
+- Yönetici, koçun paylaşılmamış taslaklarını (yeni `notes` tablosu) göremez. İstisna: eski panelin `koc_notlari` tablosu. Bu tabloya notları eski panelden yönetici yazdığı için yönetici görür; bu tablo yeni sisteme geçişte emekliye ayrılacak.
+- Giriş yapmamış ziyaretçinin kişisel tablolarda hiçbir yetkisi yoktur. TRUNCATE yetkisi uygulama rollerinden kaldırıldı.
 - Veli, öğrenciye yazılan geri bildirimi ve görevleri göremez. Öğrenci de veliye yazılan özeti göremez.
 - İndirme ya da dışa aktarma özelliği yoktur.
 - Reşit öğrencinin bilgileri, öğrenci izin vermedikçe veliye kapalıdır.

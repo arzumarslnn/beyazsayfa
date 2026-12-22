@@ -102,8 +102,7 @@ create policy "test oku" on public.test_results for select to authenticated
 create policy "mesaj oku" on public.messages for select to authenticated using (to_user = auth.uid() or is_admin());
 
 -- Canlıdaki sütun yetkileri: rol ve veli alanı kullanıcı tarafından değiştirilemez.
-grant select on public.profiles, public.orders, public.test_results, public.messages to authenticated;
+-- Canlıdaki yetkiler (22.12.2026'da salt okunur sorguyla görüldü): Supabase varsayılanı tüm tablolarda
+-- anon ve authenticated'a geniş yetki verir; profiles'ta tablo düzeyi UPDATE kaldırılmış, yalnızca 4 sütun açık.
+revoke update on public.profiles from anon, authenticated;
 grant update (full_name, phone, grade, notify) on public.profiles to authenticated;
-grant insert on public.orders to authenticated;
-grant update on public.orders to authenticated;
-grant insert on public.test_results to authenticated;

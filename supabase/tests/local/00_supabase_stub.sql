@@ -36,3 +36,9 @@ create or replace function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claim', true), ''), nullif(current_setting('request.jwt.claims', true), ''))::jsonb
 $$;
 grant execute on function auth.jwt() to anon, authenticated, service_role;
+
+-- Supabase'in varsayılan yetkileri: public şemadaki yeni tablolar anon ve authenticated için açık gelir.
+-- Testlerin canlıdaki gibi davranması için aynısı burada da kurulur (yetkiler RLS ve revoke ile daraltılmalıdır).
+alter default privileges for role postgres in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges for role postgres in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges for role postgres in schema public grant all on sequences to anon, authenticated, service_role;

@@ -38,8 +38,9 @@ export default async function Yonetici() {
     supabase.from("app_config").select("payment_env,cancel_free_hours,invite_ttl_hours,sales_open").maybeSingle(),
   ]);
   const [{ data: review }, { data: refunds }, { data: dataReqs }] = await Promise.all([
-    supabase.from("orders").select("id,product_title,amount_kurus,created_at,failure_code,review_payment_id,user_id,provider").eq("status", "bekliyor").not("package_version_id", "is", null)
-      .or(`failure_code.not.is.null,created_at.lt.${new Date(Date.now() - 15 * 60e3).toISOString()}`).order("created_at", { ascending: false }).limit(30),
+    supabase.from("orders").select("id,product_title,amount_kurus,created_at,failure_code,review_payment_id,user_id,provider,status").in("status", ["bekliyor", "basarisiz"]).not("package_version_id", "is", null)
+      .gte("created_at", new Date(Date.now() - 7 * 864e5).toISOString())
+      .or(`status.eq.basarisiz,failure_code.not.is.null,created_at.lt.${new Date(Date.now() - 15 * 60e3).toISOString()}`).order("created_at", { ascending: false }).limit(30),
     supabase.from("refund_requests").select("id,order_id,requested_by,reason,status,created_at,orders(product_title,amount_kurus)").eq("status", "acik").order("created_at"),
     supabase.from("data_requests").select("id,user_id,kind,note,created_at").eq("status", "acik").order("created_at"),
   ]);
@@ -186,12 +187,12 @@ export default async function Yonetici() {
 
       <section className="mt-12 grid gap-4">
         <h2 className="text-2xl">Ödeme mutabakatı</h2>
-        <p className="text-muted">15 dakikadan uzun süredir bekleyen ya da tutarı/ortamı tutmadığı için hak açılmamış siparişler. “Yeniden sorgula” ödemeyi iyzico'dan tekrar kontrol eder; doğrulanırsa hak açılır. Tutar uyuşmazlığında hak açılmaz: iyzico panelinden ödemeyi kontrol edip gerekiyorsa iade edin.</p>
+        <p className="text-muted">Son 7 gündeki başarısız siparişler, 15 dakikadan uzun süredir bekleyenler ve tutarı/ortamı tutmadığı için hak açılmamış siparişler. “Yeniden sorgula” ödemeyi iyzico'dan tekrar kontrol eder; doğrulanırsa hak açılır. Tutar uyuşmazlığında hak açılmaz: iyzico panelinden ödemeyi kontrol edip gerekiyorsa iade edin.</p>
         {(review ?? []).length === 0 ? <Empty>İnceleme bekleyen ödeme yok.</Empty> : (
           <ul className="grid gap-2">
             {review!.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
-                <span>{trDateTime(o.created_at)} · {o.product_title} · {kurusToTl(o.amount_kurus)} · {name.get(o.user_id)}
+                <span>{trDateTime(o.created_at)} · {o.product_title} · {kurusToTl(o.amount_kurus)} · {name.get(o.user_id)} · {o.status === "basarisiz" ? "Başarısız" : "Bekliyor"}
                   {o.failure_code && <b className="ml-2 rounded-full bg-blush px-2 py-0.5 text-sm">{o.failure_code === "tutar_uyusmuyor" ? "Tutar uyuşmuyor" : "Ortam uyuşmuyor"}</b>}
                   {o.review_payment_id && <span className="ml-2 font-mono text-sm">iyzico no: {o.review_payment_id}</span>}</span>
                 {o.provider === "iyzico" && <ActButton run={adminRecheckOrder.bind(null, o.id)}>Yeniden sorgula</ActButton>}
