@@ -14,8 +14,10 @@ export async function GET(request: Request) {
   const admin = createServiceClient();
   if (!admin) return NextResponse.json({ ok: false }, { status: 503 });
   const since = new Date(Date.now() - 3 * 864e5).toISOString();
-  const { data: orders } = await admin.from("orders").select("id").eq("provider", "iyzico").in("status", ["bekliyor", "basarisiz"])
+  const { data: orders, error } = await admin.from("orders").select("id").eq("provider", "iyzico").in("status", ["bekliyor", "basarisiz"])
     .not("package_version_id", "is", null).gte("created_at", since).order("created_at").limit(50);
+  // Veritabanına ulaşılamazsa başarılı görünmesin: Vercel Cron kaydında hata olarak görünür.
+  if (error) return NextResponse.json({ ok: false, hata: "veritabani" }, { status: 503 });
   const counts: Record<string, number> = {};
   for (const o of orders ?? []) { const r = await reconcileOrder(o.id); counts[r] = (counts[r] ?? 0) + 1; }
   // Yalnızca sayılar döner; sipariş ya da kişi bilgisi yazılmaz.

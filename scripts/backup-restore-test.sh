@@ -54,6 +54,7 @@ select set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-000000000001
        set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
 select public.admin_create_guardian_invite('a0000000-0000-4000-8000-000000000003', 'veli@ornek.test') as token \gset
 select public.admin_assign_coach('a0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000003');
+select public.admin_set_sales(true) where exists (select 1 from pg_proc where proname = 'admin_set_sales'); -- satış anahtarı (918e303+) varsayılan kapalı
 select public.admin_publish_package_version('yedek-test', 'Deneme paketi (yedek testi)', 'test', 100000, 4, 35, 'Test', 'Test koşulları') as version \gset
 commit;
 
