@@ -381,3 +381,39 @@ export async function demoLogin(role: "ogrenci" | "veli" | "yonetim") {
   if (error) redirect("/demo?hata=1");
   redirect("/panel");
 }
+
+/* ---------------- Görüşmeler ve koç notları ---------------- */
+const KINDS = ["ogrenci", "veli", "ortak"] as const;
+export async function addGorusme(_: ActionState, f: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const student_id = str(f, "student_id", 40), kind = str(f, "kind", 10), held_on = str(f, "held_on", 10);
+  if (!student_id || !(KINDS as readonly string[]).includes(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(held_on)) return { error: "Görüşme türünü ve tarihini seçin." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("gorusmeler").insert({ student_id, kind, held_on, note: str(f, "note", 500) || null });
+  if (error) return { error: "Görüşme kaydedilemedi: " + error.message };
+  revalidatePath("/panel", "layout");
+  return { ok: true, msg: "Görüşme kaydedildi." };
+}
+export async function deleteGorusme(id: string, studentId: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  await supabase.from("gorusmeler").delete().eq("id", id);
+  revalidatePath(`/panel/yonetim/ogrenciler/${studentId}`);
+}
+export async function addKocNotu(_: ActionState, f: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const student_id = str(f, "student_id", 40), audience = str(f, "audience", 10), body = str(f, "body", 4000);
+  if (!student_id || !["ogrenci", "veli"].includes(audience)) return { error: "Notun kime görüneceğini seçin." };
+  if (!body) return { error: "Not boş olamaz." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("koc_notlari").insert({ student_id, audience, body });
+  if (error) return { error: "Not kaydedilemedi: " + error.message };
+  revalidatePath("/panel", "layout");
+  return { ok: true, msg: audience === "veli" ? "Not kaydedildi; veli panelinde görünecek." : "Not kaydedildi; öğrenci panelinde görünecek." };
+}
+export async function deleteKocNotu(id: string, studentId: string) {
+  await requireAdmin();
+  const supabase = await createClient();
+  await supabase.from("koc_notlari").delete().eq("id", id);
+  revalidatePath(`/panel/yonetim/ogrenciler/${studentId}`);
+}

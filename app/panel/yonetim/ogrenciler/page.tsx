@@ -37,14 +37,14 @@ export default async function Page() {
               <tbody>
                 {rows.map(({ s, p, mz, og, f10, f14, f7 }) => (
                   <tr key={s.id} className="border-b border-line align-top">
-                    <td className="py-3 pr-3"><b>{s.full_name}</b><br /><span className="text-sm text-muted">{s.grade}</span></td>
+                    <td className="py-3 pr-3"><Link href={`/panel/yonetim/ogrenciler/${s.id}`} className="font-bold underline underline-offset-2">{s.full_name}</Link><br /><span className="text-sm text-muted">{s.grade}</span></td>
                     <td className="py-3 pr-3">{p ? <>{p.full_name}<br /><span className="text-sm text-muted">{p.phone}</span></> : <span className="text-muted">Bağlı değil</span>}</td>
                     <td className="py-3 pr-3">{mz ? <Link href={`/testler/sonuc/${mz.id}`} className="underline">{MIZAC[mz.dominant]?.name}</Link> : "—"}</td>
                     <td className="py-3 pr-3">{og ? <Link href={`/testler/sonuc/${og.id}`} className="underline">{OGRENME[og.dominant]?.name}</Link> : "—"}</td>
                     <td className="py-3 pr-3 tabular-nums">{sc(f10?.data?.koc)} / {sc(f10?.data?.aile)}</td>
                     <td className="py-3 pr-3 tabular-nums">{sc(f14?.data?.memnuniyet)}</td>
                     <td className="py-3 pr-3 tabular-nums">{sc(f7?.data?.uyum)}</td>
-                    <td className="py-3"><Link href={`/panel/formlar/4?ogrenci=${s.id}`} className="btn-ghost btn-sm whitespace-nowrap">Not ekle</Link></td>
+                    <td className="py-3"><div className="flex gap-2"><Link href={`/panel/yonetim/ogrenciler/${s.id}`} className="btn-primary btn-sm whitespace-nowrap">Görüşme ve notlar</Link><Link href={`/panel/formlar/4?ogrenci=${s.id}`} className="btn-ghost btn-sm whitespace-nowrap">Form notu</Link></div></td>
                   </tr>
                 ))}
               </tbody>

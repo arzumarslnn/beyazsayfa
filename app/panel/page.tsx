@@ -5,6 +5,8 @@ import { behaviorByKey, progress } from "@/lib/behaviors";
 import { formByNo } from "@/lib/forms";
 import { TESTS, type TestKey } from "@/lib/tests";
 import { tl, trDate } from "@/lib/site";
+import { MeetingBars, NoteList } from "@/components/Gorusme";
+import { countByKind, monthName, monthStart } from "@/lib/gorusme";
 
 export default async function Page() {
   const me = (await getMe())!;
@@ -12,10 +14,12 @@ export default async function Page() {
   const first = me.full_name.split(" ")[0] || "";
 
   if (me.role === "ogrenci") {
-    const [{ data: res }, { data: forms }, { count: dn }] = await Promise.all([
+    const [{ data: res }, { data: forms }, { count: dn }, { data: meets }, { data: notes }] = await Promise.all([
       supabase.from("test_results").select("test").eq("user_id", me.id),
       supabase.from("form_entries").select("form_no").eq("user_id", me.id),
       supabase.from("denemeler").select("id", { count: "exact", head: true }).eq("user_id", me.id),
+      supabase.from("gorusmeler").select("kind,held_on").eq("student_id", me.id).gte("held_on", monthStart()),
+      supabase.from("koc_notlari").select("id,body,created_at").eq("student_id", me.id).eq("audience", "ogrenci").order("created_at", { ascending: false }).limit(5),
     ]);
     const hasT = (t: string) => res?.some((r) => r.test === t);
     const hasF = (n: number) => forms?.some((f) => f.form_no === n);
@@ -46,6 +50,10 @@ export default async function Page() {
             ))}
           </ul>
         </div>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="card"><h2 className="mb-4 text-2xl">Bu ayki görüşmelerim <span className="text-base font-medium text-muted">· {monthName()}</span></h2><MeetingBars counts={countByKind(meets ?? [])} /></div>
+          <div className="card"><h2 className="mb-4 text-2xl">Koçumdan notlar</h2><NoteList notes={notes ?? []} empty="Koçun sana not bıraktığında burada görünecek." /></div>
+        </div>
         <div className="mt-6"><Privacy>Doldurduğun formları yalnızca sen ve koçun görür. Velin göremez.</Privacy></div>
       </>
     );
@@ -60,6 +68,11 @@ export default async function Page() {
       supabase.from("messages").select("id", { count: "exact", head: true }).eq("to_user", me.id).eq("read", false),
       supabase.from("orders").select("product_title").eq("user_id", me.id).eq("status", "odendi"),
     ]);
+    const kidIds = (child ?? []).map((c) => c.id);
+    const [{ data: kMeets }, { data: kNotes }] = kidIds.length ? await Promise.all([
+      supabase.from("gorusmeler").select("student_id,kind,held_on").in("student_id", kidIds).gte("held_on", monthStart()),
+      supabase.from("koc_notlari").select("id,student_id,body,created_at").in("student_id", kidIds).eq("audience", "veli").order("created_at", { ascending: false }).limit(10),
+    ]) : [{ data: [] as any[] }, { data: [] as any[] }];
     const today = new Date().toISOString().slice(0, 10);
     return (
       <>
@@ -67,7 +80,7 @@ export default async function Page() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Stat n={programs?.length ?? 0} label="aktif davranış programı" tint="bg-sage" />
           <Stat n={unread ?? 0} label="okunmamış bildirim" tint="bg-blush" />
-          <Stat n={orders?.length ?? 0} label="eğitim" tint="bg-butter" />
+          <Stat n={orders?.length ?? 0} label="satın alınan paket" tint="bg-butter" />
         </div>
         <div className="card mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl">Davranış programlarınız</h2><Link href="/panel/davranis/yeni" className="btn-primary btn-sm">Yeni program</Link></div>
@@ -89,6 +102,12 @@ export default async function Page() {
             </ul>
           ) : <div className="mt-4"><Empty>Henüz bir programınız yok. Sizi en çok zorlayan bir davranışla başlayın.</Empty></div>}
         </div>
+        {(child ?? []).map((c) => (
+          <div key={c.id} className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="card"><h2 className="mb-4 text-2xl">{c.full_name} · bu ayki görüşmeler <span className="text-base font-medium text-muted">{monthName()}</span></h2><MeetingBars counts={countByKind((kMeets ?? []).filter((m: any) => m.student_id === c.id))} /></div>
+            <div className="card"><h2 className="mb-4 text-2xl">Koçtan değerlendirmeler</h2><NoteList notes={(kNotes ?? []).filter((n: any) => n.student_id === c.id)} empty="Koçunuz aylık değerlendirmesini paylaştığında burada görünecek." /></div>
+          </div>
+        ))}
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="card">
             <h2 className="text-2xl">Çocuğunuz</h2>
