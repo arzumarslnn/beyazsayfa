@@ -1,57 +1,36 @@
-# İlerleme: Değerİz platform-v2
+# Durum dosyası: Değerİz platform-v2
 
-Son güncelleme: 22 Aralık 2026 · Dal: `platform-v2` (main'e birleştirilmedi, canlıya uygulanmadı)
+Son güncelleme: 22 Aralık 2026 · Dal: `platform-v2` · main'e birleştirilmedi · canlı veritabanına geçiş uygulanmadı.
 
-## Yapılanlar
+**Ekip:**
+- Ekip lideri (ana model) mimariyi kurdu. Veritabanı geçişlerini, seans hakkı ve ödeme kodunu yalnızca o yazdı.
+- 5 alt agent paralel çalıştı:
+  - Ürün/UX
+  - Güvenlik ve mahremiyet (kodu yazandan bağımsız)
+  - Satın alma ve maliyet
+  - Altyapı ve operasyon
+  - Test ve sürüm (geliştirici beyanını kanıt saymadan, temiz kopyada)
+- Sunucu/veri ve ödeme/paket sorumlulukları ayrı agent'a verilmedi; ana model üstlendi. Böylece aynı dosyaya ya da geçişe iki kişi aynı anda dokunmadı.
 
-- [x] Mevcut kod, canlı veritabanı (yalnızca okuma) ve ödeme akışı incelendi.
-- [x] Yetki tablosu: `docs/YETKI_TABLOSU.md`.
-- [x] Veri modeli ve satır düzeyi kurallar: `supabase/migrations/20261222170000_platform_v2.sql`, `20261222180000_ek_kurallar.sql`.
-  - veli doğrulama ve tek kullanımlık davet
-  - koç ataması
-  - sürümlü paketler
-  - kuruşla sipariş
-  - seans hakları
-  - seans, görev ve not
-  - işlem kaydı
-  - MFA zorunluluğu
-- [x] Eski riskli davranışlar kapatıldı:
-  - e-postayla otomatik veli bağlama
-  - öğrencinin veli bağlaması
-  - ödeme dönüşünde "büyük ya da eşit tutar" kontrolü
-  - açık yönlendirme
-  - elle erişim açma
-- [x] Ödeme dönüşü:
-  - iyzico'dan yeniden sorgu
-  - kuruş ve birebir tutar
-  - tekrar ve ortam kontrolü
-  - simülasyon canlıda kapalı
-- [x] Ekranlar:
-  - Yönetici: davet, doğum tarihi, koç atama, roller, paketler, siparişler, işlem kaydı.
-  - Koç: öğrenciler, seans, görev, taslak/paylaşım.
-  - Veli: öğrenci seçimi, haklar, takvim, özetler, satın alma.
-  - Öğrenci: seanslar, görevler, geri bildirim, reşitse veli izni.
-  - Satın alma, simülasyon, ödeme sonucu, iki adımlı doğrulama.
-- [x] Güvenlik başlıkları (CSP, HSTS, çerçeve engeli, referrer).
-- [x] Yasal metinler taslak olarak güncellendi ve sayfada "taslak" uyarısı gösteriliyor.
-- [x] Belgeler:
-  - kullanım kılavuzu
-  - kurulum ve yayın rehberi
-  - KVKK veri tablosu
-  - yayın değerlendirmesi
+| Görev | Sorumlu | Durum | Kanıt | Engel | Sonraki adım |
+|---|---|---|---|---|---|
+| Veri modeli, yetki kuralları, davet, koç ataması | Lider | Tamam (yerel) | `npm run test:db` 23/23 | Canlıya uygulanmadı | Test Supabase projesinde uygula (izin bekleniyor) |
+| Seans hakları (tek kaynak: `credit_ledger`, tek modül: veritabanı fonksiyonları) | Lider | Tamam (yerel) | Senaryo 01, 07 ve ek testler | — | — |
+| Ödeme: sipariş, doğrulama, mutabakat, iade talebi | Lider | Simülasyonla doğrulandı | Senaryo 05, 06; mutabakat ve iade testleri | iyzico hesabı yok | Sandbox testleri |
+| Satış anahtarı (varsayılan kapalı), not geri çekme | Lider | Tamam (yerel) | 2 test | — | — |
+| MFA (koç/yönetici) | Lider | Veritabanı tarafı doğrulandı | Senaryo 08 (DB) | Arayüz girişle denenmedi | Test projesinde dene |
+| Ekranlar (yönetici, koç, veli, öğrenci, satın alma) | Lider + UX agent'ı | Derleniyor; giriş yapılarak denenmedi | `next build`; UX incelemesi 37 bulgu, önemlileri düzeltildi | Yerel giriş servisi yok | Test projesinde uçtan uca |
+| Site envanteri, erişilebilirlik | UX agent'ı | Tamam | `docs/SITE_ENVANTERI.md` | Fiyatlar iki kaynakta (catalog.ts ve veritabanı) | Paket kararlarından sonra tekleştir |
+| Bağımsız güvenlik incelemesi (2 tur) | Güvenlik agent'ı | Tamam | `docs/GUVENLIK_INCELEMESI.md` | Canlıdaki demo hesaplar | Sahibin izniyle sil |
+| Hukuki sorular | Güvenlik agent'ı | Taslak sorular hazır | Aynı belge, kaynaklı | Hukukçu | Teklif al |
+| Satın alma rehberi ve bütçe | Satın alma agent'ı | Tamam | `docs/SATIN_ALMA_REHBERI.md`, `docs/BUTCE.csv` | Sahibin elindeki hizmetler bilinmiyor | Sahip hizmet listesini yazsın |
+| Ortamlar, yedek, izleme, olay müdahalesi | Altyapı agent'ı | Tamam (plan) | `docs/OPERASYON.md` | Hesaplara erişim yok | Sahibin hesap işleri |
+| Temiz kurulum, yedekten dönme, ekran görüntüleri | Test agent'ı | Geçti (f004c5c); 918e303 yeniden test ediliyor | `docs/TEST_RAPORU.md` | — | Son tur sonucu |
+| Kullanım kılavuzu, prova, kurulum rehberi, yayın değerlendirmesi | Lider | Tamam | `docs/` | — | Karar sonrası güncelle |
 
-## Doğrulama
+## Oturum kesilirse
 
-- `npm run test:db`: 12/12 geçti (yerel PostgreSQL 16, kurgusal veriler).
-- Bozma denemesi: iki kural bilerek bozuldu ve 3 test kırıldı. Testler hataları yakalıyor.
-- `npm run test:unit`: 2/2. `npm run typecheck`: temiz. `next build`: başarılı.
-
-## Sıradakiler
-
-1. Sahibin iş kararları (bkz. `docs/YAYIN_DEGERLENDIRMESI.md` → "Yayını engelliyor").
-2. Ayrı bir Supabase test projesinde geçişleri ve ekranları uçtan uca denemek.
-3. iyzico sandbox testleri (üye işyeri hesabı gerekiyor).
-4. E-posta servisi ile davet ve bildirim gönderimi.
-5. MFA kurtarma yöntemi, hız sınırı, mobil ve erişilebilirlik kontrolü.
-6. Hukuk incelemesi, demo hesapların kaldırılması, bağımsız güvenlik incelemesi.
-7. Sahibin açık onayıyla: canlı yedek → geçiş → birleştirme → yayın.
+1. Bu dosyayı okuyun.
+2. `git log --oneline -15` ile son commit'leri görün.
+3. Testleri `npm run test:db` ve `npm run test:unit` ile çalıştırın.
+4. Bekleyen sahip kararları için `docs/YAYIN_DEGERLENDIRMESI.md` → "Yayını engelliyor" bölümüne bakın.

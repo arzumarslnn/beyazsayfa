@@ -1,77 +1,72 @@
-# Yayın değerlendirmesi: platform-v2 (22 Aralık 2026)
+# Yayın değerlendirmesi: platform-v2 (22 Aralık 2026, commit 918e303)
 
-**Sonuç: Yayına hazır değil.** Kod, ayrı dalda (`platform-v2`) ve yerel test veritabanında çalışıyor. Canlıya alınmadan önce aşağıdaki "Yayını engelliyor" bölümündeki maddeler tamamlanmalı.
+**Sonuç: Yayına hazır değil.**
+- Kod ve kurallar yerel test veritabanında doğrulandı.
+- Ekranlar ve gerçek ödeme sağlayıcısı henüz denenmedi.
+- Kritik bir yetki veya ödeme testi doğrulanmadıkça ilgili özellik yayına hazır sayılmaz.
+
+**Aşamalar:**
+
+| Aşama | Durum |
+|---|---|
+| Yerel demo | Veritabanı ve derleme hazır; giriş yapılan ekranlar denenmedi |
+| Sağlayıcının test ortamı (iyzico sandbox) | Bekliyor: iyzico hesabı yok |
+| Erişimi kısıtlı önizleme | Bekliyor: ayrı test Supabase projesi için izin gerekiyor |
+| Halka açık tanıtım sayfaları | Şu an canlıda (eski sürüm). Yasal metinler taslak; demo açığı kapatılmalı |
+| Gerçek üyelik | Hazır değil: e-posta servisi, hukuk ve güvenlik kontrolleri eksik |
+| Canlı ödeme | Hazır değil: iyzico başvurusu, sandbox testleri ve satış anahtarının açılması gerekiyor |
 
 ## Çalıştığı doğrulandı
 
-Yerel PostgreSQL 16 test veritabanında, kurgusal kullanıcılarla, `npm run test:db` komutuyla 12/12 test geçti.
+Kurgusal kayıtlarla, yerel PostgreSQL 16'da çalıştırıldı. Test ortamı Supabase'in varsayılan yetkilerini ve canlıdaki profil yetkilerini taklit ediyor.
 
-Ayrıca bir "bozma denemesi" yapıldı: iki kural bilerek bozuldu ve 3 test kırıldı. Bu, testlerin hataları yakaladığını gösterir.
+**Ana sonuçlar (ana model):**
+- `npm run test:db`: **23/23 geçti**. 01–07 senaryoları, 08'in veritabanı kısmı ve 15 ek kural testi bu pakette.
+- Bozma denemesi: kurallar bilerek bozuldu, testler kırıldı. Testler gerçekten hata yakalıyor.
 
-| No | Senaryo | Sonuç |
-|---|---|---|
-| 01 | Veli davetle bağlanır → 4 seanslık test paketi → ödeme doğrulanır → 4 hak → koç seans planlar ve tamamlar → 3 hak → görev öğrenciye, özet veliye gider | Geçti |
-| 02 | Başka aile, kardeş ve reşit öğrencinin verileri birbirinden ayrı | Geçti |
-| 03 | Geçersiz, süresi dolmuş, kullanılmış ya da başka hesaba ait davetler erişim vermez; kayıt formu veya profil düzenlemeyle yetki alınamaz | Geçti |
-| 04 | Koç ataması ya da veli bağlantısı kaldırılınca erişim hemen kesilir; yönetici koç taslağını göremez | Geçti |
-| 05 | Başarısız, yanlış tutarlı, yanlış ortamlı ya da yanlış sağlayıcılı ödeme hak açmaz; kullanıcı sipariş veya hak yazamaz | Geçti |
-| 06 | Aynı ödemenin 8 eşzamanlı bildirimi tek hak paketi açar; aynı ödeme numarası ikinci siparişte reddedilir | Geçti |
-| 07 | Son hak için eşzamanlı iki rezervasyondan biri kabul edilir; çakışan saat reddedilir; iptal kuralları doğru | Geçti |
-| 08 (kısmi) | İki adımlı doğrulaması yapılmamış koç ve yönetici veritabanında yetki kullanamaz | Geçti |
+**Bağımsız test agent'ının temiz kopyada çalıştırdıkları (f004c5c):**
 
-Ek testler (hepsi geçti):
-- Ziyaretçi yalnızca yayındaki paketleri görür.
-- İşlem kaydı tutulur ve not metni yazmaz.
-- Ödeme ortamı canlıdayken test paketi satılamaz.
-- Doğum tarihini yalnızca yönetici girer.
+| Kontrol | Sonuç |
+|---|---|
+| Birim testleri | 29/29 geçti; 24 ortam birleşiminde "üretimde simülasyon açılamaz" kontrolü dahil |
+| Tür denetimi | Hatasız |
+| Derleme | Başarılı |
+| Yedek alıp ayrı veritabanına geri yükleme | Geçti: tablo, kural ve fonksiyon sayıları birebir aynı |
+| Giriş gerektirmeyen sayfalar (Playwright, mobil + masaüstü) | 18/18 geçti; klavye erişimi, CSP ihlali 0 |
+| Üretim ayarıyla simülasyon ödeme adresi | 404 (kapalı) |
 
-Bunlara ek olarak:
-- Tür denetimi (`tsc`) temiz.
-- Üretim derlemesi (`next build`) başarılı.
-- 2 birim testi (kuruş çevirme, yönlendirme güvenliği) geçti.
+Son birleşik sürümün (918e303) yeniden testi sürüyor.
+
+**Bağımsız güvenlik incelemesi (2 tur):**
+- Kod tarafında açık **kritik ya da yüksek bulgu kalmadı**.
+- Tek kritik madde canlıdaki demo hesaplar; aşağıdaki "Yayını engelliyor" tablosunda.
 
 ## Yalnızca örnek verilerle denendi
 
-- Tüm veritabanı testleri, canlı veritabanının elle yeniden kurulmuş bir kopyası (`01_baseline.sql`) üzerinde çalıştı. Gerçek Supabase projesinde henüz çalışmadı.
-- Ödeme doğrulaması yalnızca **simülasyonla** (doğrudan veritabanı fonksiyonuyla) denendi. iyzico sandbox ile denenmedi.
-- Yeni ekranlar (yönetici, koç, veli, öğrenci, satın alma, iki adımlı doğrulama) derleniyor. Ancak gerçek giriş yapılarak tıklanıp denenmedi, çünkü bunun için Supabase'in kimlik servisi gerekiyor.
+- Ödeme doğrulaması yalnızca **simülasyonla** denendi (veritabanı fonksiyonu doğrudan çağrıldı). iyzico sandbox ile denenmedi.
+- Veritabanı, canlı tabloların yeniden kurulmuş bir kopyası üzerinde test edildi. Canlıda ya da gerçek bir Supabase projesinde çalıştırılmadı.
+- Zamanlanmış mutabakat işi yalnızca yetki kontrolü açısından denendi; iyzico'ya bağlanarak denenmedi.
 
 ## Kontrol edilemedi
 
-- **09:** Ekran görüntüleri ve mobil görünüm.
-- **08:** Oturum değiştirme ve tüm cihazlardan çıkış (kod var, denenmedi).
-- **10:** Sıfırdan kurulum, yedekten geri dönüş, canlıda test hesabı kalmadığının kontrolü.
-- Erişilebilirlik denetimi.
-- Gerçek e-posta gönderimi. Davet bağlantısı şimdilik elle iletiliyor.
-- Kendi eklediğimiz hız sınırı yok. Yalnızca Supabase Auth'un varsayılan sınırları var. Davet anahtarları tahmin edilemeyecek uzunlukta.
-- OWASP ASVS Seviye 2'nin tamamı. Tamamlanan başlıklar:
-  - erişim kontrolü
-  - oturum (MFA)
-  - ödeme bütünlüğü
-  - açık yönlendirme
-  - güvenlik başlıkları
-  - kayıt tutma
-
-  Bağımsız bir güvenlik incelemesi yapılmadı.
+- Giriş yapılan ekranlar, iki adımlı doğrulama ekranı, şifre kurtarma, ortak cihazda hesap değiştirme (08, 09'un giriş gerektiren kısmı). Yerelde giriş servisi kurulamadı.
+- Canlıda test hesabı kalmadığının kontrolü (10). Canlıda 3 demo hesap var.
+- Canlıdaki `share_item` fonksiyonu ve depoda olmayan eski tabloların kuralları.
+- E-posta teslimi, alan adı, HTTPS, izleme, iyzico başvuru şartlarının güncelliği.
+- OWASP ASVS 5.0 Seviye 2'nin tamamı. Durum tablosu `docs/GUVENLIK_INCELEMESI.md` içinde; kontrol edilmeyen maddeler için uygunluk iddiası yok.
+- Next.js'in içine gömülü postcss sürümündeki uyarı. Yalnızca Next 16'ya geçişle kapanıyor. Derleme sırasında kendi dosyalarımızı işlediği için risk düşük.
 
 ## Yayını engelliyor
 
-1. **İş kararları bekleniyor:**
-   - Tam paketin süresi ve seans sayısı.
-   - Aylık paketlerde seans türleri: öğrenci, veli ve ortak seansların ayrı sayılıp sayılmayacağı. Sistem şu an tek hak havuzu kullanıyor.
-   - İptal/iade kuralları.
-   - Havale kabul edilip edilmeyeceği.
-   - Taksit.
-2. **Hukuk:**
-   - KVKK aydınlatma metni, ön bilgilendirme formu, mesafeli satış sözleşmesi ve iade metni **taslak**; hukukçu incelemesi gerekiyor.
-   - İşletme bilgileri (unvan, adres, vergi no) eksik.
-3. **iyzico:** Üye işyeri hesabı yok. Sandbox testleri yapılmadı.
-4. **Canlı veritabanı:** Geçişler canlıya uygulanmadı. Önce yedek ve test projesinde deneme gerekiyor.
-5. **Canlıda demo hesaplar:** `/demo` sayfası ortak demo hesaplarla giriş sağlıyor. Gerçek öğrenci verisi girilmeden önce kaldırılmalı.
-6. **Eski yönetim hesabı:** İki adımlı doğrulama kurulmadan yönetim verileri görünmez. Yayın günü önce MFA kurulmalı.
-7. **Supabase ayarları:**
-   - "Leaked password protection" kapalı.
-   - Vercel'deki `EMAIL_FROM` hâlâ "Beyazsayfa".
-   - Önizleme dağıtımları canlı veritabanını kullanıyor.
-8. **Bağımsız inceleme:** Gerçek öğrenci verisi ve para kabulünden önce bağımsız güvenlik incelemesi yapılmalı. İnceleme paketi `docs/` klasöründe hazır.
-9. **Kurtarma eksik:** MFA telefonu kaybolan koç ya da yönetici için kurtarma yöntemi yok. Şimdilik Supabase panelinden elle sıfırlanıyor.
+| Engel | Kim | Ne yapacak | Nasıl anlaşılacak |
+|---|---|---|---|
+| Canlıda demo hesaplar (kritik) | Sahip izin verir, lider uygular | 3 demo hesabı canlı veritabanından siler | Salt okunur sorguda demo hesap sayısı 0 olur |
+| Paket kuralları belirsiz | Sahip | Tam paketin süre ve seans sayısını, seans türlerinin sayılma şeklini, iptal ve iade kuralını onaylar | Yönetici ekranında paket sürümleri yayınlanır; herkese açık fiyat sayfası tek kaynağa bağlanır |
+| Test ortamı yok | Sahip izin verir, lider kurar | Ücretsiz ayrı Supabase projesi açılır, geçişler uygulanır, 10 dakikalık prova yapılır | `docs/PROVA.md`'deki her satırın beklenen sonucu görülür |
+| iyzico hesabı ve sandbox testleri | Sahip başvurur, lider test eder | Başvuru yapılır; sandbox'ta başarılı, başarısız ve 3D iptal ödemeleri ile tekrar bildirim denenir | Her senaryonun sonucu test raporunda "geçti" olur |
+| Sistem e-postası | Sahip hesap açar, lider bağlar | Özel SMTP (Resend) ve alan adı kayıtları (SPF/DKIM/DMARC) kurulur | Test adresine şifre sıfırlama e-postası ulaşır |
+| Hukuki metinler taslak, işletme bilgileri eksik | Sahip ve hukukçu | KVKK, ön bilgilendirme, mesafeli satış ve iade metinleri incelenir; unvan, adres ve vergi no girilir | Sayfalardaki "taslak" uyarısı kaldırılabilir; metin sürümü güncellenir |
+| Planlar | Sahip | Vercel Pro ve Supabase Pro kararı (ticari kullanım, yedek); bkz. `docs/SATIN_ALMA_REHBERI.md` | Panelde plan adı görünür; yedek listesi dolmaya başlar |
+| Canlı geçiş | Sahip izin verir, lider uygular | Yedek alınır, geçişler uygulanır, ana dala birleştirilir | Yayın sonrası kontrol listesi (`docs/OPERASYON.md`) tamamlanır |
+| Bağımsız insan güvenlik incelemesi | Sahip teklif alır | İnceleme paketi `docs/` içinde hazır | İnceleme raporunda kritik bulgu yok |
+| Eski yönetim hesabı ve MFA | Sahip | Yayın günü önce telefonda iki adımlı doğrulama kurulur; İlknur ikinci yönetici yapılır | İki yönetici de kodla birlikte panele girebiliyor |
