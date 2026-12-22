@@ -292,3 +292,18 @@ test("Ödeme ortamı canlıdayken test paketi için sipariş açılamaz", async 
   }
   assert.ok((await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]))[0].o, "simülasyonda test paketi satın alınabilir");
 });
+
+test("Doğum tarihini yalnızca yönetici girer; reşit olunca veli erişimi öğrencinin iznine bağlanır", async () => {
+  const adm = await user("yonetici"), ogr = await user("ogrenci"), veli = await user("veli"), koc = await user("koc");
+  await linkGuardian(adm, ogr, veli);
+  const seen = async () => (await as(veli.id, "select count(*)::int n from public.profiles where id = $1", [ogr.id]))[0].n;
+  assert.equal(await seen(), 1, "doğum tarihi yokken reşit sayılmaz, veli görür");
+  assert.ok(await err(as(ogr.id, "update public.profiles set birth_date = '1990-01-01' where id = $1", [ogr.id])), "öğrenci kendi doğum tarihini değiştiremez");
+  assert.match(await err(as(koc.id, "select public.admin_set_birth_date($1, '1990-01-01')", [ogr.id])), /yetki_yok/);
+  assert.match(await err(asAal1(adm.id, "select public.admin_set_birth_date($1, '1990-01-01')", [ogr.id])), /yetki_yok/);
+  await as(adm.id, "select public.admin_set_birth_date($1, '2000-01-01')", [ogr.id]);
+  assert.equal(await seen(), 0, "reşit olunca izinsiz veli göremez");
+  const [{ id: link }] = await su("select id from public.guardian_links where student_id = $1 and status = 'active'", [ogr.id]);
+  await as(ogr.id, "select public.student_set_guardian_consent($1, true)", [link]);
+  assert.equal(await seen(), 1, "izin verince görür");
+});

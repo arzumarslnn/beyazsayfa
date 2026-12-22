@@ -5,7 +5,7 @@ import { ActButton } from "@/components/platform/Buttons";
 import { requireStaff } from "@/lib/supabase/server";
 import { kurusToTl, trDateTime } from "@/lib/platform";
 import {
-  adminInvite, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
+  adminInvite, adminSetBirth, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
 } from "@/app/platform-actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ const ACTION: Record<string, string> = {
   siparis_olusturuldu: "Sipariş oluşturuldu", odeme_dogrulandi_hak_tanimlandi: "Ödeme doğrulandı, hak tanımlandı",
   odeme_basarisiz: "Ödeme başarısız", odeme_tutar_uyusmuyor: "Ödeme tutarı uyuşmadı (hak açılmadı)",
   seans_planlandi: "Seans planlandı", seans_tamamlandi: "Seans tamamlandı", seans_gelmedi: "Seansa katılım olmadı",
-  seans_iptal_hak_iade: "Seans iptal, hak iade", seans_gec_iptal: "Geç iptal, hak düştü", not_paylasildi: "Not paylaşıldı", gorev_eklendi: "Görev eklendi",
+  dogum_tarihi_girildi: "Doğum tarihi girildi", seans_iptal_hak_iade: "Seans iptal, hak iade", seans_gec_iptal: "Geç iptal, hak düştü", not_paylasildi: "Not paylaşıldı", gorev_eklendi: "Görev eklendi",
 };
 const ORDER: Record<string, string> = { bekliyor: "Bekliyor", odendi: "Ödendi", basarisiz: "Başarısız", iptal: "İptal" };
 const ENV: Record<string, string> = { simulation: "Simülasyon", sandbox: "Test (sandbox)", live: "Canlı" };
@@ -69,6 +69,17 @@ export default async function Yonetici() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Öğrencinin doğum tarihi</h2>
+        <p className="text-muted">18 yaş kuralı için gerekir. Girilmezse öğrenci reşit sayılmaz: satın almayı veli yapar.</p>
+        <div className="rounded-3xl bg-paper p-5">
+          <ActionForm action={adminSetBirth} submit="Kaydet" resetOnOk>
+            <Select name="student" label="Öğrenci" required options={students.map((s) => [s.id, `${s.full_name || "İsimsiz"}${s.birth_date ? ` · ${new Date(s.birth_date).toLocaleDateString("tr-TR")}` : " · tarih yok"}`] as [string, string])} />
+            <Input name="birth" type="date" label="Doğum tarihi" required />
+          </ActionForm>
+        </div>
       </section>
 
       <section className="mt-12 grid gap-4">

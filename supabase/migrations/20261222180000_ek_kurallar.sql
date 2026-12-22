@@ -65,3 +65,16 @@ end $$;
 -- Ayarları yalnızca yönetici görür; değişiklik yalnızca sunucu anahtarıyla (kurulum adımı) yapılır.
 create policy ayar_oku on public.app_config for select to authenticated using (public.has_role('admin'));
 grant select on public.app_config to authenticated;
+
+-- Öğrencinin doğum tarihini yalnızca yönetici girer (18 yaş kuralı buna dayanır; öğrenci kendisi değiştiremez).
+create or replace function public.admin_set_birth_date(p_student uuid, p_birth date) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not public.has_role('admin') then raise exception 'yetki_yok' using errcode = '42501'; end if;
+  if p_birth is not null and (p_birth > current_date or p_birth < current_date - interval '100 years') then raise exception 'tarih_gecersiz'; end if;
+  update public.profiles set birth_date = p_birth where id = p_student and role = 'ogrenci';
+  if not found then raise exception 'ogrenci_bulunamadi'; end if;
+  perform public.audit('dogum_tarihi_girildi', 'profile', p_student, 'yonetici', '{}'::jsonb);
+end $$;
+revoke all on function public.admin_set_birth_date(uuid, date) from public, anon;
+grant execute on function public.admin_set_birth_date(uuid, date) to authenticated;

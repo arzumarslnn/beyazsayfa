@@ -160,3 +160,13 @@ export async function coachDeleteDraft(id: string, student: string) {
 /* ---------- Öğrenci ---------- */
 export async function studentCompleteTask(id: string) { await requireMe(); await rpc("complete_task", { p_task: id }); revalidatePath("/panel/seanslarim"); }
 export async function studentConsent(link: string, allow: boolean) { await requireMe(); await rpc("student_set_guardian_consent", { p_link: link, p_allow: allow }); revalidatePath("/panel/seanslarim"); }
+
+export async function adminSetBirth(_: ActionState, f: FormData): Promise<ActionState> {
+  await requireMe();
+  const birth = str(f, "birth", 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birth)) return { error: "Doğum tarihini seçin." };
+  const { error } = await rpc("admin_set_birth_date", { p_student: uuid(str(f, "student", 40)), p_birth: birth });
+  if (error) return { error: friendly(error, "Tarih kaydedilemedi.") };
+  revalidatePath("/panel/yonetici");
+  return { ok: true, msg: "Doğum tarihi kaydedildi." };
+}

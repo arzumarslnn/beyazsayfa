@@ -14,6 +14,7 @@ const MSG: Record<string, string> = {
   eposta_gecersiz: "Geçerli bir e-posta adresi yazın.",
   koc_degil: "Seçilen kişinin koç rolü yok.",
   giris_gerekli: "Devam etmek için giriş yapın.",
+  tarih_gecersiz: "Geçerli bir doğum tarihi girin.",
   kendi_yoneticiligini_kaldiramaz: "Kendi yöneticilik rolünüzü kaldıramazsınız.",
 };
 export function friendly(e: { message?: string } | null | undefined, fallback = "İşlem tamamlanamadı. Lütfen sayfayı yenileyip tekrar deneyin.") {
