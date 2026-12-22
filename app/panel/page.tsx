@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import PanelTitle, { Stat, Privacy, Empty } from "@/components/PanelTitle";
 import { createClient, getMe } from "@/lib/supabase/server";
 import { behaviorByKey, progress } from "@/lib/behaviors";
@@ -12,6 +13,10 @@ export default async function Page() {
   const me = (await getMe())!;
   const supabase = await createClient();
   const first = me.full_name.split(" ")[0] || "";
+  if (me.role === "yonetim") {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.currentLevel !== "aal2") redirect("/panel/guvenlik?sonra=/panel");
+  }
 
   if (me.role === "ogrenci") {
     const [{ data: res }, { data: forms }, { count: dn }, { data: meets }, { data: notes }] = await Promise.all([

@@ -1,0 +1,171 @@
+import PanelTitle, { Empty, Privacy } from "@/components/PanelTitle";
+import ActionForm from "@/components/ActionForm";
+import { Input, Select, Textarea, Check } from "@/components/Fields";
+import { ActButton } from "@/components/platform/Buttons";
+import { requireStaff } from "@/lib/supabase/server";
+import { kurusToTl, trDateTime } from "@/lib/platform";
+import {
+  adminInvite, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
+} from "@/app/platform-actions";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Yönetici" };
+
+const ACTION: Record<string, string> = {
+  rol_verildi: "Rol verildi", rol_kaldirildi: "Rol kaldırıldı", veli_dogrulandi_davet_olusturuldu: "Veli doğrulandı, davet oluşturuldu",
+  veli_baglantisi_aktif: "Veli daveti kabul etti", veli_baglantisi_kaldirildi: "Veli bağlantısı kaldırıldı",
+  resit_ogrenci_onay_verdi: "Reşit öğrenci veliye izin verdi", resit_ogrenci_onayi_geri_aldi: "Reşit öğrenci izni geri aldı",
+  koc_atandi: "Koç atandı", koc_atamasi_bitti: "Koç ataması bitti", paket_surumu_yayinlandi: "Paket sürümü yayınlandı",
+  siparis_olusturuldu: "Sipariş oluşturuldu", odeme_dogrulandi_hak_tanimlandi: "Ödeme doğrulandı, hak tanımlandı",
+  odeme_basarisiz: "Ödeme başarısız", odeme_tutar_uyusmuyor: "Ödeme tutarı uyuşmadı (hak açılmadı)",
+  seans_planlandi: "Seans planlandı", seans_tamamlandi: "Seans tamamlandı", seans_gelmedi: "Seansa katılım olmadı",
+  seans_iptal_hak_iade: "Seans iptal, hak iade", seans_gec_iptal: "Geç iptal, hak düştü", not_paylasildi: "Not paylaşıldı", gorev_eklendi: "Görev eklendi",
+};
+const ORDER: Record<string, string> = { bekliyor: "Bekliyor", odendi: "Ödendi", basarisiz: "Başarısız", iptal: "İptal" };
+const ENV: Record<string, string> = { simulation: "Simülasyon", sandbox: "Test (sandbox)", live: "Canlı" };
+
+export default async function Yonetici() {
+  const { supabase, userId } = await requireStaff("admin", "/panel/yonetici");
+  const [{ data: people }, { data: roles }, { data: links }, { data: asg }, { data: pkgs }, { data: orders }, { data: audit }, { data: cfg }] = await Promise.all([
+    supabase.from("profiles").select("id,full_name,email,role,birth_date").order("full_name"),
+    supabase.from("user_roles").select("user_id,role"),
+    supabase.from("guardian_links").select("id,student_id,guardian_id,invite_email,status,adult_consent_at,verified_at").neq("status", "revoked").order("verified_at", { ascending: false }),
+    supabase.from("coach_assignments").select("id,coach_id,student_id,started_at").eq("active", true),
+    supabase.from("package_versions").select("id,version,price_kurus,session_count,validity_days,active,packages(key,title,kind,active)").eq("active", true),
+    supabase.from("orders").select("id,product_title,amount_kurus,status,env,created_at,student_id,user_id,buyer_relation").not("package_version_id", "is", null).order("created_at", { ascending: false }).limit(30),
+    supabase.from("audit_log").select("id,actor,action,entity,at").order("at", { ascending: false }).limit(40),
+    supabase.from("app_config").select("payment_env,cancel_free_hours,invite_ttl_hours").maybeSingle(),
+  ]);
+  const name = new Map((people ?? []).map((p) => [p.id, p.full_name || p.email]));
+  const students = (people ?? []).filter((p) => p.role === "ogrenci");
+  const coaches = (roles ?? []).filter((r) => r.role === "coach").map((r) => r.user_id);
+  const studentOpts: [string, string][] = students.map((s) => [s.id, `${s.full_name || "İsimsiz"} · ${s.email}`]);
+
+  return (
+    <>
+      <PanelTitle title="Yönetici" lead="Veli doğrulama, koç atama, paketler, siparişler ve işlem kaydı.">
+        {cfg && <span className={`rounded-full px-4 py-2 font-bold ${cfg.payment_env === "live" ? "bg-sage" : "bg-butter"}`}>Ödeme ortamı: {ENV[cfg.payment_env]}</span>}
+      </PanelTitle>
+
+      <section className="grid gap-4">
+        <h2 className="text-2xl">Veli doğrulama ve davet</h2>
+        <Privacy>Veliyi yalnızca öğrenciyle ilişkisini (ve gerekiyorsa temsil yetkisini) kendiniz doğruladıktan sonra davet edin. E-posta adresi tutması tek başına yeterli değildir.</Privacy>
+        <div className="rounded-3xl bg-paper p-5">
+          <ActionForm action={adminInvite} submit="Davet bağlantısı oluştur" resetOnOk>
+            <Select name="student" label="Öğrenci" required options={studentOpts} />
+            <Input name="email" type="email" label="Velinin e-posta adresi" required />
+            <Input name="note" label="Doğrulama notu" hint="Nasıl doğruladınız? Örn. “Ön görüşmede kimlik ve aile bağı görüldü.” Sağlık bilgisi yazmayın." maxLength={300} />
+            <Check name="dogrulandi" required>Bu kişinin öğrencinin velisi olduğunu doğruladım.</Check>
+          </ActionForm>
+        </div>
+        {(links ?? []).length === 0 ? <Empty>Henüz veli bağlantısı yok.</Empty> : (
+          <ul className="grid gap-2">
+            {(links ?? []).map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+                <span><b>{name.get(l.student_id)}</b> ↔ {l.guardian_id ? name.get(l.guardian_id) : l.invite_email} · {l.status === "active" ? "Aktif" : "Davet bekliyor"}
+                  {l.adult_consent_at && " · reşit öğrenci onayladı"}</span>
+                <ActButton run={adminRevokeLink.bind(null, l.id)} confirmText="Bu veli bağlantısı kaldırılsın mı? Veli bu öğrencinin bilgilerini hemen göremez olur.">Kaldır</ActButton>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Koç atama</h2>
+        <div className="rounded-3xl bg-paper p-5">
+          <ActionForm action={adminAssign} submit="Koçu ata" resetOnOk>
+            <Select name="coach" label="Koç" required options={coaches.map((c) => [c, name.get(c) || c] as [string, string])} />
+            <Select name="student" label="Öğrenci" required options={studentOpts} />
+          </ActionForm>
+        </div>
+        <ul className="grid gap-2">
+          {(asg ?? []).map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+              <span><b>{name.get(a.coach_id)}</b> → {name.get(a.student_id)}</span>
+              <ActButton run={adminEndAssignment.bind(null, a.id)} confirmText="Atama sonlandırılsın mı? Koç bu öğrenciyi hemen göremez olur.">Atamayı bitir</ActButton>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Roller</h2>
+        <p className="text-muted">Koç ve yönetici hesapları ilk girişte iki adımlı doğrulama kurmak zorundadır.</p>
+        <div className="rounded-3xl bg-paper p-5">
+          <ActionForm action={adminGrantRole} submit="Rol ver" resetOnOk>
+            <Input name="email" type="email" label="Kayıtlı hesabın e-postası" required />
+            <Select name="role" label="Rol" required options={[["coach", "Koç"], ["admin", "Yönetici"]]} />
+          </ActionForm>
+        </div>
+        <ul className="grid gap-2">
+          {(roles ?? []).map((r) => (
+            <li key={r.user_id + r.role} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+              <span><b>{name.get(r.user_id)}</b> · {r.role === "admin" ? "Yönetici" : "Koç"}</span>
+              {r.user_id !== userId && <ActButton run={adminRevokeRole.bind(null, r.user_id, r.role)} confirmText="Rol kaldırılsın mı?">Kaldır</ActButton>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Paketler</h2>
+        <p className="text-muted">Fiyatı değiştirmek yeni bir sürüm yayınlar. Önceden satın alanlar kendi sürümüyle devam eder.</p>
+        <ul className="grid gap-2">
+          {(pkgs ?? []).map((v: any) => (
+            <li key={v.id} className="rounded-2xl border border-line px-4 py-3">
+              <b>{v.packages?.title}</b> <span className="text-muted">({v.packages?.key}, sürüm {v.version}{v.packages?.kind === "test" ? ", TEST" : ""})</span> · {kurusToTl(v.price_kurus)} · {v.session_count} seans · {v.validity_days} gün geçerli
+            </li>
+          ))}
+        </ul>
+        <details className="rounded-3xl bg-paper p-5">
+          <summary className="cursor-pointer font-bold">Paket ekle ya da fiyatı güncelle</summary>
+          <div className="mt-4">
+            <ActionForm action={adminPublishPackage} submit="Yeni sürümü yayınla">
+              <Input name="key" label="Paket anahtarı" required hint="Küçük harf ve tire. Örn. ogrenci-aylik. Aynı anahtar mevcut paketi günceller." />
+              <Input name="title" label="Paket adı" required />
+              <Select name="kind" label="Tür" required options={[["ogrenci", "Öğrenci koçluğu"], ["davranis", "Davranış eğitimi"], ["test", "Test paketi (canlıda satılmaz)"]]} />
+              <Input name="price" label="Fiyat (TL, KDV dahil)" required inputMode="decimal" />
+              <Input name="sessions" label="Seans sayısı" type="number" min={1} max={200} required />
+              <Input name="days" label="Geçerlilik (gün)" type="number" min={1} max={730} required />
+              <Input name="summary" label="Kısa açıklama" />
+              <Textarea name="terms" label="Paket koşulları" hint="İptal, erteleme ve iade koşulları. Hukuki inceleme gerektirir." />
+            </ActionForm>
+          </div>
+        </details>
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">Paket siparişleri</h2>
+        {(orders ?? []).length === 0 ? <Empty>Henüz paket siparişi yok.</Empty> : (
+          <div className="overflow-x-auto rounded-3xl border border-line">
+            <table className="w-full text-left">
+              <thead className="bg-paper"><tr><th className="p-3">Tarih</th><th className="p-3">Paket</th><th className="p-3">Öğrenci</th><th className="p-3">Alan</th><th className="p-3">Tutar</th><th className="p-3">Durum</th></tr></thead>
+              <tbody>
+                {(orders ?? []).map((o) => (
+                  <tr key={o.id} className="border-t border-line">
+                    <td className="p-3">{trDateTime(o.created_at)}</td><td className="p-3">{o.product_title}</td><td className="p-3">{name.get(o.student_id)}</td>
+                    <td className="p-3">{name.get(o.user_id)} ({o.buyer_relation === "veli" ? "veli" : "kendisi"})</td>
+                    <td className="p-3 tabular-nums">{kurusToTl(o.amount_kurus)}</td>
+                    <td className="p-3">{ORDER[o.status]}{o.env !== "live" && <span className="ml-2 rounded-full bg-butter px-2 py-0.5 text-sm font-bold">{ENV[o.env]}</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p className="text-sm text-muted">İade şimdilik iyzico panelinden elle yapılır; sistemden para iadesi başlatılmaz.</p>
+      </section>
+
+      <section className="mt-12 grid gap-4">
+        <h2 className="text-2xl">İşlem kaydı</h2>
+        <p className="text-muted">Kimin, ne zaman, hangi işlemi yaptığı. Not ve mesaj içerikleri kayda yazılmaz.</p>
+        <ul className="grid gap-1 text-sm">
+          {(audit ?? []).map((a) => (
+            <li key={a.id} className="flex flex-wrap gap-x-3 border-b border-line py-2"><span className="tabular-nums text-muted">{trDateTime(a.at)}</span><b>{ACTION[a.action] ?? a.action}</b><span>{a.actor ? name.get(a.actor) ?? "Sistem" : "Sistem"}</span></li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}

@@ -277,6 +277,8 @@ export async function startCheckout(_: ActionState, f: FormData): Promise<Action
   const me = await requireMe();
   const p = productByKey(str(f, "product", 40));
   if (!p) return { error: "Ürün bulunamadı." };
+  // Koçluk paketleri yeni akışla (öğrenciye bağlı, seans haklı) satılır; burada yalnızca testler kalır.
+  if (p.kind !== "test") return { error: "Paketler, ön görüşmeden sonra panelinizden satın alınır." };
   if (!iyzicoReady()) return { error: "Online ödeme henüz aktif değil. Havale ile satın almak için bize WhatsApp'tan yazın." };
   const admin = createServiceClient();
   if (!admin) return { error: "Ödeme altyapısı yapılandırılmamış (SUPABASE_SERVICE_ROLE_KEY)." };
@@ -290,12 +292,12 @@ export async function startCheckout(_: ActionState, f: FormData): Promise<Action
   const { data: order, error } = await admin.from("orders").insert({ user_id: me.id, product_key: p.key, product_title: p.title, amount: p.price }).select("id").single();
   if (error || !order) return { error: "Sipariş oluşturulamadı." };
   const res = await initCheckout({
-    orderId: order.id, price: p.price, title: p.title, category: p.kind === "egitim" ? "Ebeveyn eğitimi" : p.kind === "test" ? "Test" : "Koçluk paketi", userId: me.id, buyer,
+    orderId: order.id, price: p.price, title: p.title, category: "Test", userId: me.id, buyer,
     callbackUrl: `${SITE.url}/api/odeme/sonuc`,
   });
   if (res.status !== "success" || !res.paymentPageUrl) {
     await admin.from("orders").update({ status: "basarisiz" }).eq("id", order.id);
-    return { error: `Ödeme başlatılamadı: ${res.errorMessage ?? "bilinmeyen hata"}` };
+    return { error: "Ödeme sayfası açılamadı. Lütfen biraz sonra tekrar deneyin; kartınızdan çekim yapılmadı." };
   }
   await admin.from("orders").update({ iyzico_token: res.token }).eq("id", order.id);
   redirect(res.paymentPageUrl);
@@ -328,19 +330,10 @@ export async function addTestimonialAdmin(_: ActionState, f: FormData): Promise<
   revalidatePath("/panel/yonetim/deneyimler"); revalidatePath("/deneyimler"); revalidatePath("/");
   return { ok: true, msg: "Deneyim yayınlandı." };
 }
-export async function grantAccess(_: ActionState, f: FormData): Promise<ActionState> {
+export async function grantAccess(_: ActionState, _f: FormData): Promise<ActionState> {
   await requireAdmin();
-  const p = productByKey(str(f, "product", 40));
-  const email = str(f, "email", 160).toLowerCase();
-  if (!p || !email) return { error: "Ürün ve e-posta gerekli." };
-  const supabase = await createClient();
-  const { data: user } = await supabase.from("profiles").select("id").ilike("email", email).maybeSingle();
-  if (!user) return { error: "Bu e-postayla kayıtlı üye yok." };
-  const method = str(f, "method", 10) === "hediye" ? "hediye" : "havale";
-  const { error } = await supabase.from("orders").insert({ user_id: user.id, product_key: p.key, product_title: p.title, amount: method === "hediye" ? 0 : p.price, status: "odendi", method, paid_at: new Date().toISOString() });
-  if (error) return { error: "Erişim verilemedi." };
-  revalidatePath("/panel/yonetim/siparisler");
-  return { ok: true, msg: `${email} için “${p.title}” erişimi açıldı.` };
+  // Elle erişim açma yeni ödeme kurallarıyla kapatıldı: hak yalnızca doğrulanmış ödemeyle açılır.
+  return { error: "Elle erişim açma şimdilik kapalı. Havale ile ödeme kabul edilecekse bu, yeni sisteme ayrıca eklenecek." };
 }
 export async function saveBlogPost(_: ActionState, f: FormData): Promise<ActionState> {
   await requireAdmin();
@@ -367,6 +360,12 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+/** Bütün cihazlardaki oturumları kapatır (ortak cihaz ya da kaybolan telefon için). */
+export async function signOutEverywhere() {
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "global" });
+  redirect("/giris");
 }
 
 /* ---------------- Demo giriş ---------------- */

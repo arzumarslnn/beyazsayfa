@@ -16,6 +16,7 @@ async function call<T = any>(path: string, body: Record<string, unknown>): Promi
     headers: { Authorization: `IYZWSv2 ${auth}`, "x-iyzi-rnd": rnd, "Content-Type": "application/json", Accept: "application/json" },
     body: json,
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
   });
   return r.json();
 }
@@ -36,7 +37,8 @@ export async function initCheckout(o: { orderId: string; price: number; title: s
       basketId: o.orderId,
       paymentGroup: "PRODUCT",
       callbackUrl: o.callbackUrl,
-      enabledInstallments: [1, 2, 3, 6],
+      // Şimdilik tek çekim: taksit vade farkı tutarı değiştirirse ödeme doğrulaması (birebir tutar) hakkı açmaz.
+      enabledInstallments: [1],
       buyer: {
         id: o.userId,
         name: o.buyer.name,
@@ -57,7 +59,7 @@ export async function initCheckout(o: { orderId: string; price: number; title: s
 }
 
 export async function retrieveCheckout(token: string) {
-  return call<{ status: string; paymentStatus?: string; paymentId?: string; basketId?: string; paidPrice?: number; errorMessage?: string }>(
+  return call<{ status: string; paymentStatus?: string; paymentId?: string; basketId?: string; paidPrice?: number | string; currency?: string; errorMessage?: string }>(
     "/payment/iyzipos/checkoutform/auth/ecom/detail",
     { locale: "tr", token }
   );

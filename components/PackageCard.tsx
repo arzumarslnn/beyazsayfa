@@ -17,10 +17,10 @@ export default function PackageCard({ p, loggedIn }: { p: Package; loggedIn: boo
           <span className="font-display text-4xl font-extrabold tabular-nums">{tl(p.price)}</span>
           {p.duration && <span className="text-muted"> / {p.duration}</span>}
         </div>
-        <Link href={loggedIn ? `/odeme/${p.key}` : `/kayit?sonra=/odeme/${p.key}`} className={p.featured ? "btn-primary" : "btn-ghost"}>
-          {loggedIn ? "Satın al" : "Üye ol ve satın al"}
+        <Link href={loggedIn ? "/panel/ailem" : "/iletisim"} className={p.featured ? "btn-primary" : "btn-ghost"}>
+          {loggedIn ? "Panelden satın al" : "Ücretsiz ön görüşmeyle başla"}
         </Link>
-        <Link href="/iletisim" className="text-center text-sm font-semibold text-muted hover:text-ink">Önce ücretsiz ön görüşme yapmak istiyorum</Link>
+        <p className="text-center text-sm text-muted">Paket, ön görüşmede veli ve öğrenci bilgileri doğrulandıktan sonra panelden satın alınır.</p>
       </div>
     </div>
   );

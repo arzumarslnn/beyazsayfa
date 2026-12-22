@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { safePath } from "@/lib/safe-path";
 import { createClient } from "@/lib/supabase/client";
 import { Input, Check } from "./Fields";
 
@@ -10,7 +11,7 @@ const trError = (m: string) =>
   /email not confirmed/i.test(m) ? "E-posta adresiniz henüz doğrulanmadı. Gelen kutunuzdaki bağlantıya tıklayın." :
   /already registered|already been registered/i.test(m) ? "Bu e-postayla zaten bir hesap var. Giriş yapabilirsiniz." :
   /password should be at least/i.test(m) ? "Şifre en az 8 karakter olmalı." :
-  /rate limit/i.test(m) ? "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin." : "Bir sorun oluştu: " + m;
+  /rate limit/i.test(m) ? "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin." : "Bir sorun oluştu. Lütfen tekrar deneyin.";
 
 export function LoginForm() {
   const sp = useSearchParams();
@@ -23,7 +24,7 @@ export function LoginForm() {
       const { error } = await createClient().auth.signInWithPassword({ email: String(f.get("email")), password: String(f.get("password")) });
       setBusy(false);
       if (error) return setErr(trError(error.message));
-      router.push(sp.get("sonra") || "/panel"); router.refresh();
+      router.push(safePath(sp.get("sonra"))); router.refresh();
     }}>
       <Input name="email" label="E-posta" type="email" required autoComplete="email" />
       <Input name="password" label="Şifre" type="password" required autoComplete="current-password" />
@@ -58,12 +59,12 @@ export function RegisterForm() {
       if (password.length < 8) return setErr("Şifre en az 8 karakter olmalı.");
       setBusy(true);
       const email = String(f.get("email")).trim();
-      const next = sp.get("sonra") || "/panel";
+      const next = safePath(sp.get("sonra"));
       const { data, error } = await createClient().auth.signUp({
         email, password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback?sonra=${encodeURIComponent(next)}`,
-          data: { role, full_name: String(f.get("full_name")).trim(), phone: String(f.get("phone") || "").trim(), grade: String(f.get("grade") || "").trim(), link_email: String(f.get("link_email") || "").trim() },
+          data: { role, full_name: String(f.get("full_name")).trim(), phone: String(f.get("phone") || "").trim(), grade: String(f.get("grade") || "").trim() },
         },
       });
       setBusy(false);
@@ -87,8 +88,6 @@ export function RegisterForm() {
       <Input name="password" label="Şifre" type="password" required autoComplete="new-password" hint="En az 8 karakter" minLength={8} />
       <Input name="phone" label="Telefon (WhatsApp)" type="tel" autoComplete="tel" hint={role === "veli" ? "Çocuğunuzun paylaştığı sonuçlar için" : undefined} />
       {role === "ogrenci" && <Input name="grade" label="Sınıfın" placeholder="Örn. 10. sınıf" />}
-      <Input name="link_email" type="email" label={role === "ogrenci" ? "Velinin e-postası" : "Çocuğunuzun e-postası"}
-        hint={role === "ogrenci" ? "İsteğe bağlı. Velin üye olduysa hesaplarınız bağlanır; neyi paylaşacağına sen karar verirsin." : "İsteğe bağlı. Çocuğunuz üyeyse hesaplarınız bağlanır."} />
       <Check name="kvkk" required><Link href="/yasal/kvkk" target="_blank" className="underline">KVKK aydınlatma metnini</Link> okudum ve kabul ediyorum.</Check>
       {err && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{err}</p>}
       <button className="btn-primary" disabled={busy}>{busy ? "Hesap açılıyor…" : "Üye ol"}</button>

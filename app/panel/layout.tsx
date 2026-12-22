@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import PanelNav from "@/components/PanelNav";
 import { PendingTestSaver } from "@/components/TestRunner";
-import { createClient, getMe } from "@/lib/supabase/server";
+import { createClient, getMe, getRoles } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions";
 import { isDemoEmail } from "@/lib/demo";
 
@@ -21,13 +21,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     const { count } = await supabase.from("appointments").select("id", { count: "exact", head: true }).eq("status", "Yeni");
     newAppts = count ?? 0;
   }
-  const items =
+  const roles = await getRoles();
+  const base =
     me.role === "ogrenci" ? [
-      { href: "/panel", label: "Özet" }, { href: "/panel/testlerim", label: "Test sonuçlarım" }, { href: "/panel/formlar", label: "Formlarım" },
+      { href: "/panel", label: "Özet" }, { href: "/panel/seanslarim", label: "Seanslarım" }, { href: "/panel/testlerim", label: "Test sonuçlarım" }, { href: "/panel/formlar", label: "Formlarım" },
       { href: "/panel/denemeler", label: "Deneme sonuçlarım" }, { href: "/panel/hesap", label: "Hesabım" },
     ] : me.role === "veli" ? [
-      { href: "/panel", label: "Özet" }, { href: "/panel/davranis", label: "Davranış programı" }, { href: "/panel/cocugum", label: "Çocuğumun paylaştıkları" },
-      { href: "/panel/egitimlerim", label: "Paketlerim" }, { href: "/panel/formlar", label: "Veli formlarım" },
+      { href: "/panel", label: "Özet" }, { href: "/panel/ailem", label: "Çocuğum ve paketler" }, { href: "/panel/davranis", label: "Davranış programı" }, { href: "/panel/cocugum", label: "Çocuğumun paylaştıkları" },
+      { href: "/panel/formlar", label: "Veli formlarım" },
       { href: "/panel/bildirimler", label: "Bildirimler", badge: unread }, { href: "/panel/hesap", label: "Hesabım" },
     ] : [
       { href: "/panel", label: "Genel bakış" }, { href: "/panel/yonetim/ogrenciler", label: "Öğrenciler ve üçlü takip" },
@@ -36,6 +37,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       { href: "/panel/yonetim/programlar", label: "Davranış programları" }, { href: "/panel/yonetim/blog", label: "Blog yazıları" },
       { href: "/panel/yonetim/deneyimler", label: "Deneyimler" }, { href: "/panel/yonetim/ayarlar", label: "Site ayarları" }, { href: "/panel/hesap", label: "Hesabım" },
     ];
+  const items = [
+    ...(roles.coach ? [{ href: "/panel/koc", label: "Koç: öğrencilerim" }] : []),
+    ...(roles.admin ? [{ href: "/panel/yonetici", label: "Yönetici" }] : []),
+    ...base,
+    ...(roles.coach || roles.admin || me.role === "yonetim" ? [{ href: "/panel/guvenlik", label: "İki adımlı doğrulama" }] : []),
+  ];
   return (
     <div className="wrap grid gap-8 py-10 md:grid-cols-[240px_1fr]">
       <aside className="flex flex-col gap-4 md:sticky md:top-24 md:self-start">

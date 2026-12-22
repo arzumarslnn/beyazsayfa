@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient as createAdmin } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { redirect } from "next/navigation";
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -50,3 +51,26 @@ export const getMe = cache(async (): Promise<Profile | null> => {
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
   return (data as Profile) ?? null;
 });
+
+/** Kullanıcının ek rolleri (yönetici, koç). Rol yetkisi her istekte veritabanından okunur. */
+export const getRoles = cache(async (): Promise<{ admin: boolean; coach: boolean }> => {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { admin: false, coach: false };
+  const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+  const r = new Set((data ?? []).map((x) => x.role));
+  return { admin: r.has("admin"), coach: r.has("coach") };
+});
+
+/** Koç/yönetici sayfaları için: iki adımlı doğrulama yapılmamışsa güvenlik sayfasına gönderir. */
+export async function requireStaff(kind: "admin" | "coach", back: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/giris?sonra=${encodeURIComponent(back)}`);
+  const { data: rows } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+  const has = (rows ?? []).some((r) => r.role === kind);
+  if (!has) redirect("/panel");
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== "aal2") redirect(`/panel/guvenlik?sonra=${encodeURIComponent(back)}`);
+  return { supabase, userId: user.id };
+}
