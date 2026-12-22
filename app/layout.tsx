@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} · Aile ve Öğrenci Koçluğu`, template: `%s · ${SITE.name}` },
+  title: { default: `${SITE.name} · Öğrenci Koçluğu ve Davranış Eğitimi`, template: `%s · ${SITE.name}` },
   description: "Öğrenci koçluğu ve ebeveyn davranış eğitimi. Öğrencilere koçluk yapıyor, ebeveynlere çocuklarının davranışlarını kendi başlarına değiştirmeyi öğretiyoruz.",
 };
 
@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
         <Header />

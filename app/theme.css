@@ -1,6 +1,6 @@
 /*
   ============================================================
-  BEYAZSAYFA RENK PALETİ VE YAZI TİPLERİ
+  DEĞERİZ RENK PALETİ VE YAZI TİPLERİ
   ============================================================
   Sitenin bütün renkleri buradan gelir. Bir rengi değiştirmek
   için sadece aşağıdaki değeri değiştirmeniz yeterli.
@@ -11,26 +11,26 @@
   ============================================================
 */
 :root {
-  /* Canlı palet: yeşil + mavi + turuncu, serin beyaz zemin, koyu gri yazı */
+  /* Değerİz paleti: lacivert + turuncu, kırık beyaz zemin */
 
   /* Zeminler */
-  --bg: 245 247 250;        /* Serin, hafif gri beyaz: sayfa zemini */
+  --bg: 247 245 240;        /* Serin, hafif gri beyaz: sayfa zemini */
   --paper: 255 255 255;     /* Beyaz: kartlar ve ara bölümler */
-  --blush: 255 216 194;     /* Canlı şeftali-turuncu blok */
-  --sky: 207 224 255;       /* Canlı açık mavi blok */
-  --butter: 255 230 128;    /* Canlı sarı blok */
-  --sage: 190 240 218;      /* Canlı nane yeşili blok */
+  --blush: 252 235 221;     /* Canlı şeftali-turuncu blok */
+  --sky: 221 228 242;       /* Canlı açık mavi blok */
+  --butter: 253 226 196;    /* Canlı sarı blok */
+  --sage: 230 234 242;      /* Canlı nane yeşili blok */
 
   /* Yazı ve çizgiler */
-  --ink: 31 41 51;          /* Çok koyu gri: ana yazı (#1F2933) */
-  --muted: 91 102 117;      /* İkincil yazı */
-  --line: 227 232 239;      /* Kenar çizgileri */
+  --ink: 31 42 68;          /* Çok koyu gri: ana yazı (#1F2933) */
+  --muted: 74 81 99;      /* İkincil yazı */
+  --line: 228 224 216;      /* Kenar çizgileri */
 
   /* Düğmeler ve vurgular */
-  --action: 47 107 255;     /* Canlı mavi: ana düğmeler (#2F6BFF) */
-  --action-ink: 255 255 255;
-  --leaf: 16 185 129;       /* Canlı yeşil: başlık vurgusu, işaretler (#10B981) */
-  --accent: 255 122 47;     /* Turuncu: küçük vurgular (#FF7A2F) */
+  --action: 232 119 46;     /* Canlı mavi: ana düğmeler (#2F6BFF) */
+  --action-ink: 31 42 68;
+  --leaf: 180 82 26;       /* Canlı yeşil: başlık vurgusu, işaretler (#10B981) */
+  --accent: 232 119 46;     /* Turuncu: küçük vurgular (#FF7A2F) */
 
   /* Durum renkleri */
   --ok: 16 185 129;
@@ -38,8 +38,8 @@
   --bad: 229 72 77;
 
   /* Yazı tipleri (app/layout.tsx içinde Google Fonts'tan yüklenir) */
-  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
-  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Poppins", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
 
   color-scheme: light;
 }

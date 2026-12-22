@@ -9,7 +9,7 @@ export type Course = {
 };
 export type Package = {
   key: string; kind: "kocluk"; title: string; duration: string; price: number; featured?: boolean;
-  summary: string; items: string[];
+  badge?: string; summary: string; items: string[];
 };
 
 
@@ -136,20 +136,28 @@ export const TOPIC_COURSES: Course[] = [
   },
 ];
 
+// Öğrenci koçluğu paketleri. duration boş bırakılırsa fiyatın yanında süre yazmaz.
 export const PACKAGES: Package[] = [
-  { key: "kesif", kind: "kocluk", title: "Keşif", duration: "4 hafta", price: 6000,
-    summary: "Çocuğunuzu ve ailenizi tanıdığımız, ilk hedeflerin konduğu başlangıç programı.",
-    items: ["Mizaç ve öğrenme testleri (dahil) ve koç yorumu", "4 birebir öğrenci görüşmesi", "1 veli görüşmesi", "Hedef belirleme ve ilk plan"] },
-  { key: "gelisim", kind: "kocluk", title: "Gelişim", duration: "12 hafta", price: 16500, featured: true,
-    summary: "Haftalık takip, ara değerlendirme ve gelişim raporuyla tam koçluk süreci.",
-    items: ["12 haftalık birebir koçluk", "Haftalık takip ve koç değerlendirmesi", "4. ve 12. hafta raporları", "3 veli görüşmesi", "Meslek yönelim çalışması"] },
-  { key: "aile-programi", kind: "kocluk", title: "Aile Programı", duration: "12 hafta", price: 24000,
-    summary: "Öğrenci koçluğu ile ebeveyn eğitimini birleştiren, bütün aileyi kapsayan program.",
-    items: ["Gelişim paketindeki her şey", "Davranış eğitimi Tam Paket", "Davranış programında koç desteği", "Öğrenci, veli ve koç üçlü değerlendirmesi"] },
+  { key: "ogrenci-aylik", kind: "kocluk", title: "Aylık paket", duration: "ay", price: 15000,
+    summary: "Öğrenci, aile ve koçun birlikte çalıştığı aylık koçluk programı.",
+    items: ["4 öğrenci görüşmesi", "3 veli görüşmesi", "1 öğrenci-veli ortak görüşmesi", "Hedef belirleme ve haftalık takip"] },
+  { key: "ogrenci-tam", kind: "kocluk", title: "Tam paket", duration: "", price: 150000, featured: true, badge: "En avantajlı",
+    summary: "Kesintisiz takip isteyen aileler için kapsamlı koçluk programı.",
+    items: ["Her ay 4 öğrenci görüşmesi", "Her ay 3 veli görüşmesi", "Her ay 1 öğrenci-veli ortak görüşmesi"] },
+];
+
+// Birebir davranış eğitimi paketleri (ebeveyne yönelik görüşmeler).
+export const BEHAVIOR_PACKAGES: Package[] = [
+  { key: "davranis-4", kind: "kocluk", title: "Aylık 4 görüşme", duration: "ay", price: 15000,
+    summary: "Haftada bir birebir görüşmeyle davranış eğitimi.",
+    items: ["Ayda 4 görüşme, haftada bir", "ABC yöntemi ve temel teknikler", "Davranış Programı ile ev takibi"] },
+  { key: "davranis-8", kind: "kocluk", title: "Aylık 8 görüşme", duration: "ay", price: 25000, featured: true, badge: "Yoğun destek",
+    summary: "Haftada iki birebir görüşmeyle yoğun davranış eğitimi.",
+    items: ["Ayda 8 görüşme, haftada iki", "ABC yöntemi ve temel teknikler", "Davranış Programı ile daha sık takip"] },
 ];
 
 export const COURSES: Course[] = [...PACKAGE_COURSES, ...TOPIC_COURSES];
 export type Product = Course | Package | TestProduct;
-export const PRODUCTS: Product[] = [...COURSES, ...PACKAGES, TEST_PRODUCT];
+export const PRODUCTS: Product[] = [...COURSES, ...PACKAGES, ...BEHAVIOR_PACKAGES, TEST_PRODUCT];
 export const productByKey = (k: string) => PRODUCTS.find((p) => p.key === k);
 export const courseByKey = (k: string) => COURSES.find((c) => c.key === k);

@@ -19,7 +19,7 @@ export default function Footer() {
           <Link href="/testler" className="text-bg/70 hover:text-bg">Mizaç ve öğrenme testleri</Link>
         </div>
         <div className={col}>
-          <b className="mb-1 font-display text-lg">Beyazsayfa</b>
+          <b className="mb-1 font-display text-lg">Değerİz</b>
           <Link href="/hakkimizda" className="text-bg/70 hover:text-bg">Hakkımızda</Link>
           <Link href="/deneyimler" className="text-bg/70 hover:text-bg">Deneyimler</Link>
           <Link href="/blog" className="text-bg/70 hover:text-bg">Blog</Link>

@@ -1,9 +1,9 @@
 // Sitenin adı ve iletişim bilgileri tek yerden yönetilir.
 export const SITE = {
-  name: "Beyazsayfa",
-  tagline: "Aile ve öğrenci koçluğu",
-  slogan: "Her çocuk için temiz bir sayfa, her aile için yeni bir başlangıç.",
-  email: "merhaba@beyazsayfa.com", // TODO: gerçek adres
+  name: "Değerİz",
+  tagline: "Öğrenci koçluğu ve davranış eğitimi",
+  slogan: "Her çocuk değerlidir; her öğrenci kendi izini bırakır.",
+  email: "merhaba@degeriz.com", // TODO: gerçek adres
   phone: "0 (5XX) XXX XX XX", // TODO: gerçek numara
   whatsapp: "905000000000", // TODO: başında 90 olacak şekilde, boşluksuz
   address: "İstanbul", // TODO

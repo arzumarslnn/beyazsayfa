@@ -62,7 +62,7 @@ export default async function Home() {
         <div className="grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr]">
           <div className="flex flex-col gap-4">
             <span className="eyebrow">Bizi tanıyın</span>
-            <h2>Beyazsayfa'yı bizden dinleyin</h2>
+            <h2>Değerİz'i bizden dinleyin</h2>
             <p className="lead">Kimiz, öğrencilerle ve ailelerle nasıl çalışıyoruz, bir koçluk ve eğitim süreci nasıl ilerliyor? Hepsini kısa bir videoda anlatıyoruz.</p>
           </div>
           {introVideo ? (
@@ -134,7 +134,7 @@ export default async function Home() {
       <section className="bg-paper py-20">
         <div className="wrap grid items-center gap-12 md:grid-cols-2">
           <div className="flex flex-col gap-5">
-            <span className="eyebrow">Beyazsayfa'ya özel</span>
+            <span className="eyebrow">Değerİz'e özel</span>
             <h2>Çocuğunuzun davranışını siz değiştirin, biz nasıl yapacağınızı öğretelim</h2>
             <p className="lead">Çocuğunuzun davranışını biz düzeltmiyoruz; size davranış bilimine dayanan teknikleri öğretiyor ve uygularken yanınızda oluyoruz. ABC kayıtlarınız size özel bir plana, günlük kayıtlarınız gelişimi gösteren bir grafiğe dönüşür.</p>
             <ol className="grid gap-3">

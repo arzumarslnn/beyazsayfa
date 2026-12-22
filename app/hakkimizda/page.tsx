@@ -5,12 +5,12 @@ export const metadata = { title: "Hakkımızda" };
 export default function Page() {
   return (
     <>
-      <PageHead eyebrow="Hakkımızda" title="Neden Beyazsayfa?" photo="hakkimizda"
+      <PageHead eyebrow="Hakkımızda" title="Neden Değerİz?" photo="hakkimizda"
         lead="Her çocuk, kendini yeniden yazabileceği temiz bir sayfayı hak eder. Her aile de çocuğuyla yeni bir başlangıç yapabileceği bir sayfayı." />
       <section className="wrap grid gap-12 py-20 md:grid-cols-[1fr_1fr]">
         <div className="prose-body max-w-prose text-lg">
           <h2>Biz kimiz?</h2>
-          <p>Beyazsayfa, öğrenci koçluğunu ailenin dışında tutulan bir ders takibi olarak değil, bütün ailenin birlikte büyüdüğü bir süreç olarak görür. Çocuğun iyi bir okula girmesi güzel bir sonuçtur; asıl hedefimiz ise çocuğun kendini tanıması, sevdiği bir işe yönelmesi ve ailesiyle güvenli bir iletişim kurmasıdır.</p>
+          <p>Değerİz, öğrenci koçluğunu ailenin dışında tutulan bir ders takibi olarak değil, bütün ailenin birlikte büyüdüğü bir süreç olarak görür. Çocuğun iyi bir okula girmesi güzel bir sonuçtur; asıl hedefimiz ise çocuğun kendini tanıması, sevdiği bir işe yönelmesi ve ailesiyle güvenli bir iletişim kurmasıdır.</p>
           <p>Ebeveyn davranış eğitimlerimizde çocukların davranışlarını biz düzeltmiyoruz. Ebeveynlere, çocuklarının davranışlarını anlamayı, olumlu davranışı geliştirmeyi ve problem davranışı kendi başlarına değiştirmeyi öğretiyoruz. Çünkü davranışın öncesi ve sonrası evde, sizin yanınızda yaşanır. Yöntemlerimiz davranış bilimi ve olumlu ebeveynlik alanındaki araştırmalara dayanır.</p>
           <h2>Ekibimiz</h2>
           <p className="text-muted">[Kurucu ve ekip üyelerinin fotoğrafları, eğitimleri ve sertifikaları buraya eklenecek.]</p>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import PageHead from "@/components/PageHead";
 import Photo from "@/components/Photo";
-import { PACKAGE_COURSES, TOPIC_COURSES } from "@/lib/catalog";
+import { PACKAGE_COURSES, TOPIC_COURSES, BEHAVIOR_PACKAGES } from "@/lib/catalog";
+import PackageCard from "@/components/PackageCard";
 import { getMe } from "@/lib/supabase/server";
 import { tl } from "@/lib/site";
 export const metadata = { title: "Ebeveyn Davranış Eğitimi" };
@@ -13,6 +14,19 @@ export default async function Page() {
     <>
       <PageHead eyebrow="Ebeveyn davranış eğitimi" title="Çocuğunuzun davranışını siz değiştirin" photo="ebeveyn"
         lead="Biz çocukların davranışlarını düzeltmiyoruz. Ebeveynlere, çocuklarının davranışlarını tanımayı ve davranış bilimine dayanan tekniklerle kendi başlarına değiştirmeyi öğretiyoruz. Kısa dersler, evde uygulamalar ve ilerlemenizi gösteren Davranış Programı bir arada." />
+
+      <section id="paketler" className="scroll-mt-24 bg-paper py-20">
+        <div className="wrap">
+          <div className="mb-10 flex flex-col gap-3 md:max-w-2xl">
+            <span className="eyebrow">Birebir davranış eğitimi</span>
+            <h2>Görüşme paketleri</h2>
+            <p className="lead">Ön görüşme ücretsizdir. Davranışı birlikte tanımlar, size uygun yoğunluğu seçeriz.</p>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            {BEHAVIOR_PACKAGES.map((p) => <PackageCard key={p.key} p={p} loggedIn={!!me} />)}
+          </div>
+        </div>
+      </section>
 
       <section className="wrap py-20">
         <div className="mb-10 flex flex-col gap-3 md:max-w-2xl">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import PageHead from "@/components/PageHead";
 import { PROCESS, formByNo, WHO_LABEL } from "@/lib/forms";
 import { PACKAGES } from "@/lib/catalog";
+import PackageCard from "@/components/PackageCard";
 import { getMe } from "@/lib/supabase/server";
 import { tl } from "@/lib/site";
 export const metadata = { title: "Öğrenci Koçluğu ve Eğitim Danışmanlığı" };
@@ -47,34 +48,18 @@ export default async function Page() {
         <div className="wrap">
           <div className="mb-10 flex flex-col gap-3 md:max-w-2xl">
             <span className="eyebrow">Paketler</span>
-            <h2>Size uygun programı birlikte seçelim</h2>
-            {!me && <p className="lead">Fiyatları görmek ve online satın almak için ücretsiz üye olun.</p>}
+            <h2>Paketler ve fiyatlar</h2>
+            <p className="lead">Her süreç, 30 dakikalık ücretsiz ön görüşmeyle başlar. İhtiyacınızı dinledikten sonra size en uygun paketi birlikte seçeriz.</p>
           </div>
-          <div className="grid gap-6 lg:grid-cols-3">
-            {PACKAGES.map((p) => (
-              <div key={p.key} className={`flex flex-col gap-5 rounded-[2rem] bg-bg p-8 ${p.featured ? "ring-2 ring-action" : "border border-line"}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-3xl">{p.title}</h3>
-                  <span className={`chip ${p.featured ? "bg-action text-action-ink" : "bg-paper text-ink"}`}>{p.featured ? "En çok tercih edilen" : p.duration}</span>
-                </div>
-                <p className="text-muted">{p.summary}</p>
-                <ul className="grid gap-2">{p.items.map((x) => <li key={x} className="flex gap-2"><span className="text-action">✓</span>{x}</li>)}</ul>
-                <div className="mt-auto flex flex-col gap-3 pt-2">
-                  {me ? (
-                    <>
-                      <div><span className="font-display text-4xl font-extrabold tabular-nums">{tl(p.price)}</span><span className="text-muted"> / {p.duration}</span></div>
-                      <Link href={`/odeme/${p.key}`} className={p.featured ? "btn-primary" : "btn-ghost"}>Satın al</Link>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-3"><span className="blurred font-display text-4xl font-extrabold" aria-hidden="true">₺00.000</span><span className="chip bg-ink text-bg">Üyelere özel</span></div>
-                      <Link href="/kayit" className={p.featured ? "btn-primary" : "btn-ghost"}>Üye ol, fiyatı gör</Link>
-                    </>
-                  )}
-                  <Link href="/iletisim" className="text-center text-sm font-semibold text-muted hover:text-ink">Önce ücretsiz görüşmek istiyorum</Link>
-                </div>
-              </div>
-            ))}
+          <div className="grid gap-6 lg:grid-cols-2">
+            {PACKAGES.map((p) => <PackageCard key={p.key} p={p} loggedIn={!!me} />)}
+          </div>
+          <div className="mt-6 grid items-center gap-5 rounded-[2rem] bg-blush p-6 md:grid-cols-[auto_1fr]">
+            <span className="font-display text-5xl font-extrabold text-leaf">8</span>
+            <div>
+              <h3 className="text-xl">Diğer koçluk paketlerinden farkımız: ayda 8 birebir görüşme</h3>
+              <p className="mt-1 text-muted">Birçok koçluk paketi yalnızca öğrenci görüşmelerini kapsar. Değerİz&apos;de her ay 4 öğrenci görüşmesine ek olarak 3 veli görüşmesi ve 1 öğrenci-veli ortak görüşmesi yapılır. Böylece aile, sürecin gerçek bir parçası olur.</p>
+            </div>
           </div>
         </div>
       </section>
