@@ -47,7 +47,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="wrap grid gap-8 py-10 md:grid-cols-[240px_1fr]">
       <aside className="flex flex-col gap-4 md:sticky md:top-24 md:self-start">
         <div className="rounded-3xl bg-paper p-5">
-          <span className="eyebrow text-xs">{ROLE[me.role]}</span>
+          <span className="eyebrow text-xs">{roles.admin && roles.coach ? "Yönetici ve koç" : roles.admin ? "Yönetici" : roles.coach ? "Koç" : ROLE[me.role]}</span>
           <p className="mt-1 font-display text-xl font-bold leading-tight">{me.full_name || me.email}</p>
         </div>
         <PanelNav items={items} />

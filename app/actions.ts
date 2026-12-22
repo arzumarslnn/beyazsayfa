@@ -389,7 +389,7 @@ export async function addGorusme(_: ActionState, f: FormData): Promise<ActionSta
   if (!student_id || !(KINDS as readonly string[]).includes(kind) || !/^\d{4}-\d{2}-\d{2}$/.test(held_on)) return { error: "Görüşme türünü ve tarihini seçin." };
   const supabase = await createClient();
   const { error } = await supabase.from("gorusmeler").insert({ student_id, kind, held_on, note: str(f, "note", 500) || null });
-  if (error) return { error: "Görüşme kaydedilemedi: " + error.message };
+  if (error) return { error: "Görüşme kaydedilemedi. Lütfen tekrar deneyin." };
   revalidatePath("/panel", "layout");
   return { ok: true, msg: "Görüşme kaydedildi." };
 }
@@ -406,7 +406,7 @@ export async function addKocNotu(_: ActionState, f: FormData): Promise<ActionSta
   if (!body) return { error: "Not boş olamaz." };
   const supabase = await createClient();
   const { error } = await supabase.from("koc_notlari").insert({ student_id, audience, body });
-  if (error) return { error: "Not kaydedilemedi: " + error.message };
+  if (error) return { error: "Not kaydedilemedi. Lütfen tekrar deneyin." };
   revalidatePath("/panel", "layout");
   return { ok: true, msg: audience === "veli" ? "Not kaydedildi; veli panelinde görünecek." : "Not kaydedildi; öğrenci panelinde görünecek." };
 }

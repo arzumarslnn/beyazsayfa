@@ -143,11 +143,12 @@ export default async function Yonetici() {
               <Input name="key" label="Paket anahtarı" required hint="Küçük harf ve tire. Örn. ogrenci-aylik. Aynı anahtar mevcut paketi günceller." />
               <Input name="title" label="Paket adı" required />
               <Select name="kind" label="Tür" required options={[["ogrenci", "Öğrenci koçluğu"], ["davranis", "Davranış eğitimi"], ["test", "Test paketi (canlıda satılmaz)"]]} />
-              <Input name="price" label="Fiyat (TL, KDV dahil)" required inputMode="decimal" />
+              <Input name="price" label="Fiyat (TL, KDV dahil)" required inputMode="decimal" hint="Örn. 15.000 ya da 15000,50" />
               <Input name="sessions" label="Seans sayısı" type="number" min={1} max={200} required />
               <Input name="days" label="Geçerlilik (gün)" type="number" min={1} max={730} required />
               <Input name="summary" label="Kısa açıklama" />
               <Textarea name="terms" label="Paket koşulları" hint="İptal, erteleme ve iade koşulları. Hukuki inceleme gerektirir." />
+              <Check name="kontrol" required>Fiyatı, seans sayısını ve geçerlilik süresini kontrol ettim. Yayınlanınca yeni satın almalarda bu değerler kullanılır.</Check>
             </ActionForm>
           </div>
         </details>

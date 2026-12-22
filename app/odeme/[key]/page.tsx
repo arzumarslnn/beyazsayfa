@@ -49,7 +49,7 @@ export default async function Page({ params }: { params: Promise<{ key: string }
         <h2 className="text-3xl">{p.title}</h2>
         <p className="text-muted">{p.kind === "egitim" ? p.promise : p.summary}</p>
         <div className="flex items-baseline justify-between border-t border-line pt-4"><span className="font-semibold">Toplam</span><span className="font-display text-3xl font-extrabold tabular-nums">{tl(p.price)}</span></div>
-        <p className="text-sm text-muted">KDV dahildir. Kredi kartına 6 taksite kadar.</p>
+        <p className="text-sm text-muted">Kredi veya banka kartıyla tek çekim.</p>
       </aside>
     </section>
   );

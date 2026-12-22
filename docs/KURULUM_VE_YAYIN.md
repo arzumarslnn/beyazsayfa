@@ -20,6 +20,7 @@ Sıra:
 1. `20261222120000_gorusmeler_koc_notlari.sql`: canlıda zaten uygulandı.
 2. `20261222170000_platform_v2.sql`: **canlıda yok.**
 3. `20261222180000_ek_kurallar.sql`: **canlıda yok.**
+4. `20261222190000_mutabakat_iade_onay.sql`: **canlıda yok.**
 
 Önerilen yol:
 1. Ayrı bir Supabase test projesi açın. Ücretsiz plan yeterli olabilir; ücretli işlem sahibin onayıyla yapılır.

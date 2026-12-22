@@ -198,3 +198,7 @@ do $$ declare f text; begin
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
+
+-- Ödeme ortamı ve iptal süresi gizli değildir; giriş yapmış herkes okuyabilir (koç ekranı iptal kuralını gösterir).
+drop policy ayar_oku on public.app_config;
+create policy ayar_oku on public.app_config for select to authenticated using (true);

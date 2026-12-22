@@ -1,10 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
+const OFF = ["/panel", "/davet", "/satin-al", "/odeme", "/giris", "/kayit", "/sifre"];
 
 /** Kopyalama, sağ tık, sürükleme ve kayıt kısayollarını engeller (form alanları hariç). */
 export default function CopyGuard() {
   const [msg, setMsg] = useState("");
+  const path = usePathname() || "/";
+  const off = OFF.some((p) => path === p || path.startsWith(p + "/") || path.startsWith(p + "-") || path.startsWith(p));
   useEffect(() => {
+    document.body.dataset.copy = off ? "off" : "on";
+    if (off) return;
     let t: ReturnType<typeof setTimeout>;
     const say = (m: string) => { setMsg(m); clearTimeout(t); t = setTimeout(() => setMsg(""), 2200); };
     const inField = (e: Event) => !!(e.target as HTMLElement | null)?.closest?.("input,textarea,select,[contenteditable='true']");
@@ -28,7 +35,7 @@ export default function CopyGuard() {
       document.removeEventListener("dragstart", onDrag);
       document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [off]);
   return (
     <div role="status" aria-live="polite" className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-bg shadow-lg transition ${msg ? "opacity-100" : "pointer-events-none opacity-0"}`}>
       {msg}

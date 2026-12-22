@@ -22,7 +22,12 @@ export default function ActionForm({ action, children, submit, className = "grid
       {children}
       {state?.error && <p role="alert" className="rounded-2xl bg-blush px-4 py-3 font-semibold">{state.error}</p>}
       {state?.ok && state.msg && <p role="status" className="rounded-2xl bg-sage px-4 py-3 font-semibold">{state.msg}</p>}
-      {state?.ok && typeof state.data === "string" && <p className="break-all rounded-2xl border border-line bg-paper px-4 py-3 font-mono text-sm">{state.data}</p>}
+      {state?.ok && typeof state.data === "string" && (
+        <div className="grid gap-2 rounded-2xl border border-line bg-paper p-3">
+          <input readOnly value={state.data} aria-label="Oluşturulan bağlantı" className="input font-mono text-sm" onFocus={(e) => e.currentTarget.select()} />
+          <div><button type="button" className="btn-ghost btn-sm" onClick={() => navigator.clipboard?.writeText(state.data)}>Bağlantıyı kopyala</button></div>
+        </div>
+      )}
       <div><button type="submit" disabled={pending} className={submitClass}>{pending ? "Gönderiliyor…" : submit}</button></div>
     </form>
   );

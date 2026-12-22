@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient, createServiceClient, getMe } from "@/lib/supabase/server";
-import { friendly } from "@/lib/platform";
+import { friendly, kurusToTl } from "@/lib/platform";
 import { paymentEnv, simulationAllowed } from "@/lib/payments";
 import { initCheckout, iyzicoReady } from "@/lib/iyzico";
 import { reconcileOrder, resultToDurum } from "@/lib/reconcile";
@@ -18,6 +18,13 @@ const uuid = (v: string) => (/^[0-9a-f-]{36}$/i.test(v) ? v : "");
 async function rpc(fn: string, args: Record<string, unknown>) {
   const supabase = await createClient();
   return supabase.rpc(fn, args);
+}
+/** Düğme işlemleri için: veritabanı fonksiyonunu çağırır, sonucu ve sade hata mesajını döndürür. */
+async function act(fn: string, args: Record<string, unknown>, path: string): Promise<{ error?: string }> {
+  await requireMe();
+  const { error } = await rpc(fn, args);
+  revalidatePath(path);
+  return error ? { error: friendly(error) } : {};
 }
 async function requireMe() {
   const me = await getMe();
@@ -36,7 +43,7 @@ export async function adminInvite(_: ActionState, f: FormData): Promise<ActionSt
   // Davet bağlantısı yalnızca bir kez gösterilir; e-posta servisi bağlanınca otomatik gönderilecek.
   return { ok: true, msg: "Davet oluşturuldu. Bağlantıyı veliye güvenli bir kanaldan iletin (72 saat geçerli, tek kullanımlık).", data: `${SITE.url}/davet/${data}` };
 }
-export async function adminRevokeLink(id: string) { await requireMe(); await rpc("admin_revoke_guardian_link", { p_link: id }); revalidatePath("/panel/yonetici"); }
+export async function adminRevokeLink(id: string) { return act("admin_revoke_guardian_link", { p_link: id }, "/panel/yonetici"); }
 export async function adminAssign(_: ActionState, f: FormData): Promise<ActionState> {
   await requireMe();
   const { error } = await rpc("admin_assign_coach", { p_coach: uuid(str(f, "coach", 40)), p_student: uuid(str(f, "student", 40)) });
@@ -44,7 +51,7 @@ export async function adminAssign(_: ActionState, f: FormData): Promise<ActionSt
   revalidatePath("/panel/yonetici");
   return { ok: true, msg: "Koç atandı." };
 }
-export async function adminEndAssignment(id: string) { await requireMe(); await rpc("admin_end_assignment", { p_assignment: id }); revalidatePath("/panel/yonetici"); }
+export async function adminEndAssignment(id: string) { return act("admin_end_assignment", { p_assignment: id }, "/panel/yonetici"); }
 export async function adminGrantRole(_: ActionState, f: FormData): Promise<ActionState> {
   await requireMe();
   const supabase = await createClient();
@@ -57,10 +64,15 @@ export async function adminGrantRole(_: ActionState, f: FormData): Promise<Actio
   revalidatePath("/panel/yonetici");
   return { ok: true, msg: role === "coach" ? "Koç rolü verildi." : "Yönetici rolü verildi." };
 }
-export async function adminRevokeRole(user: string, role: string) { await requireMe(); await rpc("admin_revoke_role", { p_user: user, p_role: role }); revalidatePath("/panel/yonetici"); }
+export async function adminRevokeRole(user: string, role: string) { return act("admin_revoke_role", { p_user: user, p_role: role }, "/panel/yonetici"); }
 export async function adminPublishPackage(_: ActionState, f: FormData): Promise<ActionState> {
   await requireMe();
-  const price = Math.round(Number(str(f, "price", 20).replace(/\./g, "").replace(",", ".")) * 100);
+  const raw = str(f, "price", 20).replace(/\s|TL/gi, "");
+  // Kabul edilen biçimler: 15000 · 15.000 · 15000,50 · 15.000,50 (ondalık ayırıcı virgül)
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(raw)) return { error: "Fiyatı 15.000 ya da 15000,50 biçiminde yazın (kuruş için virgül kullanın)." };
+  const [lira, kurus = "0"] = raw.replace(/\./g, "").split(",");
+  const price = Number(lira) * 100 + Number(kurus.padEnd(2, "0"));
+  if (!f.get("kontrol")) return { error: "Fiyatı, seans sayısını ve süreyi kontrol ettiğinizi onaylayın." };
   const sessions = Number(str(f, "sessions", 5)), days = Number(str(f, "days", 5));
   if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(sessions) || !Number.isInteger(days)) return { error: "Fiyat, seans sayısı ve geçerlilik süresini sayı olarak yazın." };
   const { error } = await rpc("admin_publish_package_version", {
@@ -69,7 +81,7 @@ export async function adminPublishPackage(_: ActionState, f: FormData): Promise<
   });
   if (error) return { error: friendly(error, "Paket kaydedilemedi. Anahtar yalnızca küçük harf, rakam ve tire içermeli.") };
   revalidatePath("/panel/yonetici");
-  return { ok: true, msg: "Paketin yeni sürümü yayında. Önceki satın almalar eski sürümle devam eder." };
+  return { ok: true, msg: `Yayında: ${kurusToTl(price)} · ${sessions} seans · ${days} gün. Önceki satın almalar eski sürümle devam eder.` };
 }
 
 /* ---------- Veli: davet kabulü ---------- */
@@ -133,10 +145,10 @@ export async function coachSchedule(_: ActionState, f: FormData): Promise<Action
   return { ok: true, msg: "Seans planlandı; bir hak ayrıldı." };
 }
 export async function coachComplete(id: string, student: string, attended: boolean) {
-  await requireMe(); await rpc("complete_session", { p_session: id, p_attended: attended }); revalidatePath(`/panel/koc/${student}`);
+  return act("complete_session", { p_session: id, p_attended: attended }, `/panel/koc/${student}`);
 }
 export async function coachCancel(id: string, student: string) {
-  await requireMe(); await rpc("cancel_session", { p_session: id }); revalidatePath(`/panel/koc/${student}`);
+  return act("cancel_session", { p_session: id }, `/panel/koc/${student}`);
 }
 export async function coachAddTask(_: ActionState, f: FormData): Promise<ActionState> {
   const me = await requireMe();
@@ -157,14 +169,17 @@ export async function coachSaveDraft(_: ActionState, f: FormData): Promise<Actio
   revalidatePath(`/panel/koc/${student}`);
   return { ok: true, msg: "Taslak kaydedildi. Paylaşmadan önce önizleyip onaylayın; taslak kimseye görünmez." };
 }
-export async function coachShare(id: string, student: string) { await requireMe(); await rpc("share_note", { p_note: id }); revalidatePath(`/panel/koc/${student}`); }
+export async function coachShare(id: string, student: string) { return act("share_note", { p_note: id }, `/panel/koc/${student}`); }
 export async function coachDeleteDraft(id: string, student: string) {
-  await requireMe(); const supabase = await createClient(); await supabase.from("notes").delete().eq("id", id); revalidatePath(`/panel/koc/${student}`);
+  await requireMe(); const supabase = await createClient();
+  const { error, count } = await supabase.from("notes").delete({ count: "exact" }).eq("id", id).eq("status", "taslak");
+  revalidatePath(`/panel/koc/${student}`);
+  return error || !count ? { error: "Taslak silinemedi. Paylaşılmış notlar silinemez." } : {};
 }
 
 /* ---------- Öğrenci ---------- */
-export async function studentCompleteTask(id: string) { await requireMe(); await rpc("complete_task", { p_task: id }); revalidatePath("/panel/seanslarim"); }
-export async function studentConsent(link: string, allow: boolean) { await requireMe(); await rpc("student_set_guardian_consent", { p_link: link, p_allow: allow }); revalidatePath("/panel/seanslarim"); }
+export async function studentCompleteTask(id: string) { return act("complete_task", { p_task: id }, "/panel/seanslarim"); }
+export async function studentConsent(link: string, allow: boolean) { return act("student_set_guardian_consent", { p_link: link, p_allow: allow }, "/panel/seanslarim"); }
 
 export async function adminSetBirth(_: ActionState, f: FormData): Promise<ActionState> {
   await requireMe();
@@ -189,9 +204,12 @@ export async function adminRecheckOrder(orderId: string) {
   await requireMe();
   const supabase = await createClient();
   const { data: ok } = await supabase.rpc("has_role", { p_role: "admin" });
-  if (!ok) return;
-  await reconcileOrder(uuid(orderId));
+  if (!ok) return { error: "Bu işlem için yetkiniz yok." };
+  const r = await reconcileOrder(uuid(orderId));
   revalidatePath("/panel/yonetici");
+  if (r === "inceleme") return { error: "Ödeme iyzico'da görünüyor ama tutar ya da ortam uyuşmuyor. Hak açılmadı; iyzico panelinden kontrol edin." };
+  if (r === "beklemede") return { error: "Ödeme henüz doğrulanamadı (iyzico'da tamamlanmış bir ödeme yok ya da bağlantı kurulamadı)." };
+  return {};
 }
 export async function requestRefund(_: ActionState, f: FormData): Promise<ActionState> {
   await requireMe();
@@ -217,4 +235,4 @@ export async function submitDataRequest(_: ActionState, f: FormData): Promise<Ac
   if (error) return { error: "Talep alınamadı. Lütfen tekrar deneyin." };
   return { ok: true, msg: "Talebiniz alındı. Yasal süre içinde e-posta ile yanıtlanacaktır." };
 }
-export async function adminCloseDataRequest(id: string) { await requireMe(); await rpc("admin_close_data_request", { p_id: id }); revalidatePath("/panel/yonetici"); }
+export async function adminCloseDataRequest(id: string) { return act("admin_close_data_request", { p_id: id }, "/panel/yonetici"); }
