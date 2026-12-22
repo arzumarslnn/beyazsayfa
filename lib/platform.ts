@@ -18,6 +18,7 @@ const MSG: Record<string, string> = {
   talep_zaten_var: "Bu sipariş için açık bir talebiniz zaten var.",
   planli_seans_var: "Önce bu paketteki planlı seansları iptal edin.",
   talep_bulunamadi: "Talep bulunamadı ya da zaten sonuçlandırılmış.",
+  seans_baslamadi: "Seans henüz başlamadı; başlangıç saatinden sonra işaretleyebilirsiniz.",
   tarih_gecersiz: "Geçerli bir doğum tarihi girin.",
   kendi_yoneticiligini_kaldiramaz: "Kendi yöneticilik rolünüzü kaldıramazsınız.",
 };

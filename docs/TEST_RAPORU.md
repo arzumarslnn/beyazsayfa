@@ -1,0 +1,61 @@
+# Test raporu: platform-v2 (22 Aralık 2026)
+
+Hazırlayan: Test ve sürüm agent'ı. Ortam: temiz kopya `/tmp/rel` (dal `platform-v2`, son commit `8c71261`), Linux, Node 22, PostgreSQL 16, Next.js 15.5.28, Playwright 1.63 + google-chrome.
+Tüm veriler kurgusaldır. Canlı sisteme, Supabase'e ya da e-posta servisine bağlanılmadı. Kod düzeltilmedi.
+
+**Kapsam uyarısı:** Sonuçlar yalnızca commit `8c71261` içindir. Asıl klasörde (`/home/claude/beyazsayfa`) test sırasında commit edilmemiş değişiklikler vardı (`git status --short` → 12 satır; `git diff --stat` → 10 dosya, 53 ekleme / 30 silme; ör. `lib/payments.ts` içine yeni `iyzicoEnv()`, `app/api/odeme/sonuc/route.ts`, `lib/iyzico.ts`, `lib/reconcile.ts`). Bu değişiklikler bu raporda **test edilmedi**; commit edildikten sonra testler yeniden çalıştırılmalı.
+Ham çıktılar: `test-artifacts/logs/`, ekran görüntüleri: `test-artifacts/screens/` ve `test-artifacts/focus/`, Playwright ayrıntıları: `test-artifacts/e2e-*.json`.
+
+## Özet
+
+| No | Senaryo | Durum |
+|---|---|---|
+| 01 | Dört seanslık akış uçtan uca (veritabanı) | geçti |
+| 02 | Aile / kardeş / reşit öğrenci ayrımı (veritabanı) | geçti |
+| 03 | Geçersiz davetler ve yetki yükseltme (veritabanı) | geçti |
+| 04 | Atama / bağlantı kaldırılınca erişim kesilir (veritabanı) | geçti |
+| 05 | Doğrulanmamış / yanlış ödeme hak açmaz (veritabanı) | geçti |
+| 06 | Eşzamanlı / tekrarlı ödeme bildirimi (veritabanı) | geçti |
+| 07 | Son hak için eşzamanlı rezervasyon, iptal (veritabanı) | geçti |
+| 08 | MFA'sız koç/yönetici yetki kullanamaz | veritabanı kısmı geçti; giriş gerektiren kısım çalıştırılamadı |
+| 09 | Ekranlar, mobil görünüm, erişilebilirlik | giriş gerektirmeyen kısım **kaldı** (1 bulgu); giriş gerektiren kısım çalıştırılamadı |
+| 10 | Temiz kurulum, yedek/geri yükleme, üretimde sahte ödeme kapalı | geçti (not: simülasyon sayfası GET'i 307 verdi, açıklama aşağıda); "canlıda test hesabı kalmadı" kontrolü çalıştırılamadı |
+
+## Ayrıntılı tablo
+
+| No | Beklenen | Gözlenen | Durum | Kanıt (komut + çıktı özeti) |
+|---|---|---|---|---|
+| 01 | Veli davetle bağlanır, 4 seanslık paket ödenir, 4 hak açılır, koç seansı tamamlar, 3 hak kalır, veliye yalnızca paylaşılan özet gider | Test geçti | geçti | `npm run test:db` → `ok 1 - 01 Dört seanslık akış baştan sona çalışır; veliye yalnızca paylaşılan özet gider` |
+| 02 | Aileler, kardeşler ve reşit öğrenci birbirinin kaydını göremez | Test geçti | geçti | `npm run test:db` → `ok 2 - 02 Aileler birbirinin kaydını göremez; kardeşler ve reşit öğrenci ayrı tutulur` |
+| 03 | Geçersiz davet, kayıt formu ya da profil düzenleme yetki vermez | Test geçti | geçti | `npm run test:db` → `ok 3 - 03 Geçersiz davetler erişim vermez; kayıtla ya da profil düzenlemeyle yetki alınamaz` |
+| 04 | Atama/bağlantı kaldırılınca erişim hemen kesilir; yönetici koç taslağını göremez | Test geçti | geçti | `npm run test:db` → `ok 4 - 04 Koç ataması ya da veli bağlantısı kalkınca erişim hemen kesilir; yönetici koç taslağını göremez` |
+| 05 | Doğrulanmamış, yanlış tutarlı, yanlış ortamlı ya da başarısız ödeme paket açmaz | Test geçti | geçti | `npm run test:db` → `ok 5 - 05 Doğrulanmamış, yanlış tutarlı, yanlış ortamlı ya da başarısız ödeme paket açmaz`; ek: `ok 11 - Ödeme ortamı canlıdayken test paketi için sipariş açılamaz` |
+| 06 | Aynı ödemenin eşzamanlı/tekrarlı bildirimleri en fazla bir paket açar | Test geçti | geçti | `npm run test:db` → `ok 6 - 06 Aynı ödemenin eşzamanlı ya da tekrarlı bildirimleri en fazla bir paket açar` |
+| 07 | Son hak için eşzamanlı iki rezervasyondan biri kabul edilir; seans bir kez tamamlanır; iptal kuralları tutarlı | Test geçti | geçti | `npm run test:db` → `ok 7 - 07 Son hak için eşzamanlı iki rezervasyondan biri kabul edilir; seans bir kez tamamlanır; iptal kuralları tutarlı` |
+| 08 (veritabanı) | İki adımlı doğrulaması (aal2) olmayan koç/yönetici veritabanında yetki kullanamaz | Test geçti | geçti | `npm run test:db` → `ok 10 - 08 İki adımlı doğrulaması olmayan koç ve yönetici oturumu yetki kullanamaz` |
+| 08 (arayüz) | MFA kurulumu, oturum değiştirme, tüm cihazlardan çıkış | Denenmedi | çalıştırılamadı | Gerekçe: yerel giriş (Supabase Auth) servisi yok; arayüzde oturum açılamıyor. |
+| 09 (giriş gerektirmeyen: sayfalar) | 8 sayfa × 2 ekran boyutu 200 döner, CSP ihlali ve JS hatası yok, yatay taşma yok | 16/16 sayfa testi geçti: hepsi HTTP 200, CSP başlığı var, CSP ihlali 0, `pageerror` 0, yatay taşma 0 px. Konsolda yalnızca ortamdan kaynaklı hatalar var (aşağıda) | geçti | `BASE_URL=http://localhost:3200 npx playwright test tests/e2e/public.spec.ts --reporter=list --workers=2 --output=test-artifacts/pw-output` → `1 failed, 17 passed` (başarısız olan klavye testi aşağıda). Görüntüler: `test-artifacts/screens/*-390x844.png`, `*-1440x900.png` (16 dosya) |
+| 09 (giriş gerektirmeyen: klavye /giris) | Yalnızca klavyeyle e-posta, şifre, gönder düğmesine ulaşılır; odak görünür; Shift+Tab geri gider; Enter gönderir | Tab sırası: 10 üst menü bağlantısı → e-posta (11) → şifre (12) → "Giriş yap" (13). Shift+Tab düğmeden şifreye döner. Enter giriş isteğini tetikler (`POST .../auth/v1/token`, test içinde kesildi) ve "Bir sorun oluştu. Lütfen tekrar deneyin." uyarısı çıkar. Odak: alanlarda turuncu kenarlık, düğmede 3 px turuncu outline | geçti | `test-artifacts/e2e-klavye-giris.json`; `test-artifacts/focus/giris-11-email.png`, `giris-12-password.png`, `giris-13-submit.png`, `giris-enter-sonrasi.png` |
+| 09 (giriş gerektirmeyen: klavye /kayit) | Yalnızca klavyeyle hesap türü, ad soyad, e-posta, şifre, telefon, (öğrencide) sınıf, KVKK onayı ve gönder düğmesine ulaşılır; odak görünür; Enter gönderir | Tüm alanlara ulaşıldı (adım 12–19); ok tuşuyla "Öğrenciyim" seçildi, "Sınıfın" alanına Tab ile ulaşıldı; Space ile KVKK işaretlendi; Enter kayıt isteğini tetikledi (`POST .../auth/v1/signup`, kesildi) ve uyarı çıktı. **Ancak "Hesap türü" (Veliyim/Öğrenciyim) radyo düğmesi odaktayken hiçbir görünür odak göstergesi yok** | **kaldı** | `test-artifacts/e2e-klavye-kayit.json` (`role-radio`: `rect {w:1,h:1}`, `labelChangedOnFocus:false`, `visibleIndicator:false`); kanıt görüntüsü `test-artifacts/focus/kayit-12-role-radio.png` (odak radyodayken "Veliyim" kutusu odaksız hâlle aynı); karşılaştırma için `kayit-13-full_name.png` (turuncu kenarlık görünür). Playwright: `Error: role-radio görünür odak göstergesi … Expected: true Received: false` |
+| 09 (giriş gerektiren) | Panel ekranları (yönetici, koç, veli, öğrenci, satın alma, MFA) | Denenmedi | çalıştırılamadı | Gerekçe: yerel giriş servisi yok. |
+| 10 (temiz kurulum) | `npm ci`, tür denetimi, birim, veritabanı testleri ve üretim derlemesi hatasız | Hepsi çıkış kodu 0 | geçti | `npm ci` → `added 134 packages, and audited 135 packages in 10s`, `2 vulnerabilities (1 moderate, 1 high)`; `npm run typecheck` → çıktı yok, çıkış 0; `npm run test:unit` → `# tests 2 # pass 2 # fail 0` (yeni test eklenmeden önce), eklendikten sonra `# tests 29 # pass 29 # fail 0`; `npm run test:db` → `# tests 12 # pass 12 # fail 0`; `NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy npx next build` → `✓ Compiled successfully in 27.7s`, `✓ Generating static pages (21/21)`, çıkış 0 |
+| 10 (yedek/geri yükleme) | `pg_dump -Fc` yedeği ayrı veritabanına `pg_restore` edilince satır sayıları, RLS politikaları ve fonksiyonlar aynı | 21 tablo (public + auth) satır sayıları aynı; `pg_policies=32`, RLS açık tablo 20, fonksiyon 40, tetikleyici 2; fonksiyon ve tablo yetki özetleri (md5) aynı | geçti | `bash scripts/backup-restore-test.sh` → `Yedek alındı: 126028 bayt`, `Geri yüklendi: hedef`, `SONUÇ: GEÇTİ — 21 tablo, …aynı.` (port 54330, geçici klasör, sonunda sunucu durdurulur). Kurgusal kayıtlar: 4 kullanıcı, 2 rol, 1 veli daveti+bağlantı, 1 koç ataması, 1 paket, 1 sipariş, simülasyon ödemesiyle 1 hak; `audit_log=6`. Çıktı: `test-artifacts/logs/backup-restore.txt` |
+| 10 (üretimde sahte ödeme: birim) | `VERCEL_ENV=production` iken her `PAYMENT_ENV`/`ALLOW_PAYMENT_SIMULATION` birleşiminde `simulationAllowed()` false, `paymentEnv()` "simulation" değil | 24 birleşimin hepsi elle yazılmış beklenti tablosuyla aynı; ek 2 test (yalnızca tam "1" geçerli; bilinmeyen değer üretimde "live") | geçti | `npm run test:unit` → `# tests 29 # pass 29 # fail 0` (`tests/unit/payments-env.test.ts`). Bozma denemesi: `lib/payments.ts` içindeki iki üretim koruması geçici olarak silinince `# pass 22 # fail 5` (sonra geri alındı) |
+| 10 (üretimde sahte ödeme: HTTP) | `VERCEL_ENV=production PAYMENT_ENV=simulation ALLOW_PAYMENT_SIMULATION=1 npx next start -p 3100` ile simülasyon yolları 404 | `POST /api/odeme/simulasyon` → **404** ("Bulunamadı"; form gövdeli ve boş istek). `GET /odeme/simulasyon/00000000-0000-0000-0000-000000000000` → **307** → `/giris?sonra=%2Fodeme%2Fsimulasyon%2F0000…` | geçti (not ile) | `curl -s -o /dev/null -w '%{http_code}' …` → çıktı `test-artifacts/logs/simulasyon-prod-http.txt`. 307 nedeni: `middleware.ts:22` giriş yapmamış kullanıcıyı `/odeme` ile başlayan her yoldan `/giris`'e yönlendiriyor; bu yönlendirme sayfa koduna (`app/odeme/simulasyon/[id]/page.tsx:11` `if (!simulationAllowed()) notFound();`) ulaşmadan olur. Giriş yapmış kullanıcı için 404'ü HTTP düzeyinde görmek yerel giriş servisi olmadığından mümkün olmadı; aynı `simulationAllowed()` fonksiyonu birim testiyle ve POST yolunda (404) doğrulandı |
+| 10 (canlıda test hesabı kalmadı) | Canlıda test hesabı / test paketi yok | Denenmedi | çalıştırılamadı | Gerekçe: canlı sisteme erişim bu turda yasak. |
+
+## Bulgular
+
+1. **Erişilebilirlik (09, kaldı):** `/kayit` sayfasındaki "Hesap türü" radyo düğmeleri `sr-only` sınıfıyla gizlenmiş (`components/AuthForms.tsx:81`). Odak bu 1×1 px öğedeyken genel `:focus-visible` çerçevesi (`app/globals.css:26`) görünmez; etiket (`label`) odakta hiçbir stil değiştirmiyor. Klavye kullanıcısı odağın nerede olduğunu göremez (WCAG 2.4.7). Kanıt: `test-artifacts/focus/kayit-12-role-radio.png`, `test-artifacts/e2e-klavye-kayit.json`. (Karşılaştırma: `components/Fields.tsx` içindeki `Scale` bileşeni aynı durumda `peer-focus-visible:outline` kullanıyor.)
+2. **Bilgi (10):** `GET /odeme/simulasyon/[id]` üretimde giriş yapmamış kullanıcıya 404 yerine 307 döner (`middleware.ts:22`). Güvenlik açığı değil (POST yolu 404, sayfa da `simulationAllowed()` ile korunuyor), ancak beklenen 404 doğrudan gözlenemedi.
+3. **Bilgi (bağımlılık):** `npm audit`: `next <=16.3.0-preview.10` (orta) ve `postcss <=8.5.22` (yüksek); öneri `next@15.5.31`. Çıktı: `test-artifacts/logs/npm-audit.txt`.
+4. **Bilgi (ortam):** Derleme ve `next start` "multiple lockfiles" uyarısı veriyor; nedeni depo dışında `/tmp/package-lock.json` bulunması (ortam kaynaklı, depo hatası değil).
+5. **Bilgi (görsel):** `/giris` sağdaki fotoğraf ve ana sayfadaki bazı bölümler boş: `/_next/image` dış görsel sunucusuna (images.pexels.com) ulaşamadığı için 500 döndü (sunucu günlüğü: `getaddrinfo ENOTFOUND images.pexels.com`); ana sayfadaki blog ve deneyimler bölümleri sahte Supabase adresi nedeniyle veri alamadı (`app/page.tsx:17-18`, `components/Testimonials.tsx:10-11`); ilk istek ~7 sn sürdü. `/paketler`, `/ogrenci-koclugu`, `/davranis-egitimi` içerikleri sabit metin olduğundan dolu. Google Fonts isteği ağ kısıtı nedeniyle her sayfada konsola `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED` yazdırdı. Bunlar ortam kaynaklı; CSP ihlali **0**.
+6. **Bilgi (ödeme ortamı):** `VERCEL_ENV=production` ve `PAYMENT_ENV=sandbox` birleşiminde `paymentEnv()` "sandbox" döner (`lib/payments.ts:9-11`). Simülasyon kapalı kalır, ancak üretimde iyzico sandbox'ın açık kalması yapılandırmaya bırakılmış; `app_config.payment_env` ile eşleşme kuralı (docs/KURULUM_VE_YAYIN.md:11) dışında kod düzeyinde engel yok. Hata olarak sayılmadı, yayın kontrol listesinde doğrulanmalı.
+
+## Bu turda eklenen dosyalar
+
+- `scripts/backup-restore-test.sh`: tekrar çalıştırılabilir yedek/geri yükleme sınaması.
+- `tests/unit/payments-env.test.ts`: ödeme ortamı birim testi (27 test: 24 birleşim + tablo kapsamı + 2 ek).
+- `tests/e2e/public.spec.ts`: herkese açık sayfalar ve klavye erişimi (18 test). Çalıştırmak için `@playwright/test@1.63.0` gerekir (`npm install --no-save @playwright/test@1.63.0`; package.json değiştirilmedi).
+- `test-artifacts/`: günlükler, ekran görüntüleri, JSON sonuçları.

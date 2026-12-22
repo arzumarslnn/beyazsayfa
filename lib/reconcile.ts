@@ -3,32 +3,39 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { retrieveCheckout } from "@/lib/iyzico";
-import { paymentEnv, toKurus } from "@/lib/payments";
+import { iyzicoEnv, toKurus } from "@/lib/payments";
 
 export type ReconcileResult = "odendi" | "zaten_odendi" | "basarisiz" | "beklemede" | "inceleme" | "yok";
 
-export async function reconcileOrder(orderId: string): Promise<ReconcileResult> {
+export async function reconcileOrder(orderId: string, onlyToken?: string): Promise<ReconcileResult> {
   const admin = createServiceClient();
   if (!admin) return "beklemede";
   const { data: o } = await admin.from("orders").select("id,status,provider,iyzico_token,package_version_id").eq("id", orderId).maybeSingle();
   if (!o) return "yok";
   if (o.status === "odendi") return "zaten_odendi";
-  if (o.status !== "bekliyor") return "basarisiz";
-  if (o.provider !== "iyzico" || !o.iyzico_token || !o.package_version_id) return "beklemede";
+  if (o.status !== "bekliyor" && o.status !== "basarisiz") return "basarisiz";
+  if (o.provider !== "iyzico" || !o.package_version_id) return "beklemede";
 
-  let res: Awaited<ReturnType<typeof retrieveCheckout>>;
-  try { res = await retrieveCheckout(o.iyzico_token); } catch { return "beklemede"; }
-  // Kullanıcı ödeme sayfasında henüz işlem yapmadıysa iyzico başarısız döner; bu durumda siparişi kapatma.
-  if (res.status !== "success" || !res.paymentStatus) return "beklemede";
-  const success = res.paymentStatus === "SUCCESS" && res.basketId === o.id;
-  const { data, error } = await admin.rpc("confirm_payment", {
-    p_order: o.id, p_provider: "iyzico", p_payment_id: res.paymentId ?? "", p_paid_kurus: toKurus(res.paidPrice) ?? -1,
-    p_currency: res.currency ?? "", p_env: paymentEnv(), p_success: success,
-  });
-  if (error) return "beklemede";
-  if (data === "odendi" || data === "zaten_odendi" || data === "basarisiz") return data;
-  if (data === "tutar_uyusmuyor" || data === "ortam_uyusmuyor") return "inceleme";
-  return "beklemede";
+  // Siparişin bütün ödeme sayfası denemeleri (yenisi önce) sorgulanır; biri doğrulanırsa hak açılır.
+  const { data: tries } = await admin.from("payment_attempts").select("token").eq("order_id", o.id).order("created_at", { ascending: false });
+  const tokens = onlyToken ? [onlyToken] : Array.from(new Set([...(tries ?? []).map((t) => t.token), ...(o.iyzico_token ? [o.iyzico_token] : [])]));
+  let last: ReconcileResult = o.status === "basarisiz" ? "basarisiz" : "beklemede";
+  for (const token of tokens) {
+    let res: Awaited<ReturnType<typeof retrieveCheckout>>;
+    try { res = await retrieveCheckout(token); } catch { last = "beklemede"; continue; }
+    // Kullanıcı ödeme sayfasında henüz işlem yapmadıysa sonuç kesin değildir; siparişi kapatma.
+    if (res.status !== "success" || !res.paymentStatus) continue;
+    const success = res.paymentStatus === "SUCCESS" && res.basketId === o.id;
+    const { data, error } = await admin.rpc("confirm_payment", {
+      p_order: o.id, p_provider: "iyzico", p_payment_id: res.paymentId ?? "", p_paid_kurus: toKurus(res.paidPrice) ?? -1,
+      p_currency: res.currency ?? "", p_env: iyzicoEnv() ?? "yok", p_success: success,
+    });
+    if (error) { last = "beklemede"; continue; }
+    if (data === "odendi" || data === "zaten_odendi") return data;
+    if (data === "tutar_uyusmuyor" || data === "ortam_uyusmuyor") return "inceleme";
+    if (data === "basarisiz") last = "basarisiz";
+  }
+  return last;
 }
 
 export const resultToDurum = (r: ReconcileResult) =>

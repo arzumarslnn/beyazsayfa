@@ -1,12 +1,13 @@
 // iyzico Ödeme Formu (Checkout Form) entegrasyonu, IYZWSv2 kimlik doğrulaması.
 import crypto from "crypto";
 
-export const iyzicoReady = () => !!(process.env.IYZICO_API_KEY && process.env.IYZICO_SECRET_KEY);
+export const iyzicoReady = () => !!(process.env.IYZICO_API_KEY && process.env.IYZICO_SECRET_KEY && process.env.IYZICO_BASE_URL);
 
 async function call<T = any>(path: string, body: Record<string, unknown>): Promise<T> {
   const apiKey = process.env.IYZICO_API_KEY!;
   const secret = process.env.IYZICO_SECRET_KEY!;
-  const base = process.env.IYZICO_BASE_URL || "https://sandbox-api.iyzipay.com";
+  const base = process.env.IYZICO_BASE_URL;
+  if (!base) throw new Error("iyzico adresi ayarlı değil");
   const json = JSON.stringify(body);
   const rnd = `${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
   const signature = crypto.createHmac("sha256", secret).update(rnd + path + json).digest("hex");

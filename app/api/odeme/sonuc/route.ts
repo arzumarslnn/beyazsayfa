@@ -16,9 +16,11 @@ export async function POST(request: Request) {
   const admin = createServiceClient();
   if (!token || token.length > 200 || !admin) return back("hata");
 
+  const { data: attempt } = await admin.from("payment_attempts").select("order_id").eq("token", token).maybeSingle();
+  if (attempt) return back(resultToDurum(await reconcileOrder(attempt.order_id, token)), attempt.order_id);
   const { data: order } = await admin.from("orders").select("id,amount,package_version_id,status").eq("iyzico_token", token).maybeSingle();
   if (!order) return back("hata");
-  if (order.package_version_id) return back(resultToDurum(await reconcileOrder(order.id)), order.id);
+  if (order.package_version_id) return back(resultToDurum(await reconcileOrder(order.id, token)), order.id);
 
   // Eski tek seferlik ürünler (testler): tam tutar eşitliği ve tek seferlik güncelleme.
   if (order.status === "odendi") return back("tamam");

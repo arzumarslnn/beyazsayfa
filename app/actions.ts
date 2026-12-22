@@ -46,8 +46,7 @@ export async function submitAppointment(_: ActionState, f: FormData): Promise<Ac
   if (error) return { error: error.code === "23505" ? "Bu saat az önce doldu. Lütfen başka bir saat seçin." : "Randevunuz kaydedilemedi, lütfen tekrar deneyin ya da WhatsApp'tan yazın." };
   const when = `${trDate(day)} saat ${slot}`;
   if (process.env.ADMIN_EMAIL) await sendEmail(process.env.ADMIN_EMAIL, `Yeni randevu: ${name}, ${when}`, `${name} (${phone}) ${when} için randevu aldı.\nKonu: ${topic}\nNot: ${str(f, "note")}`);
-  const email = str(f, "email", 160);
-  if (email) await sendEmail(email, `Randevunuz alındı: ${when}`, `Merhaba ${name},\n\n${SITE.name} ile ${when} için ön görüşme randevunuz alındı. Görüşme öncesinde sizi arayacağız.\n\nSorularınız için: ${SITE.phone}`);
+  // Formdaki adrese e-posta gönderilmez: doğrulanmamış adres, siteyi başkalarına istenmeyen e-posta göndermek için kullanılabilirdi.
   revalidatePath("/panel/yonetim/randevular");
   return { ok: true, msg: `Randevunuz ${when} için alındı. Görüşmeden önce sizi arayıp teyit edeceğiz.` };
 }

@@ -28,7 +28,7 @@ const ENV: Record<string, string> = { simulation: "Simülasyon", sandbox: "Test 
 export default async function Yonetici() {
   const { supabase, userId } = await requireStaff("admin", "/panel/yonetici");
   const [{ data: people }, { data: roles }, { data: links }, { data: asg }, { data: pkgs }, { data: orders }, { data: audit }, { data: cfg }] = await Promise.all([
-    supabase.from("profiles").select("id,full_name,email,role,birth_date").order("full_name"),
+    supabase.from("profiles").select("id,full_name,email,role").order("full_name"),
     supabase.from("user_roles").select("user_id,role"),
     supabase.from("guardian_links").select("id,student_id,guardian_id,invite_email,status,adult_consent_at,verified_at").neq("status", "revoked").order("verified_at", { ascending: false }),
     supabase.from("coach_assignments").select("id,coach_id,student_id,started_at").eq("active", true),
@@ -43,6 +43,8 @@ export default async function Yonetici() {
     supabase.from("refund_requests").select("id,order_id,requested_by,reason,status,created_at,orders(product_title,amount_kurus)").eq("status", "acik").order("created_at"),
     supabase.from("data_requests").select("id,user_id,kind,note,created_at").eq("status", "acik").order("created_at"),
   ]);
+  const { data: births } = await supabase.rpc("admin_birth_dates");
+  const birth = new Map(((births ?? []) as { id: string; birth_date: string | null }[]).map((b) => [b.id, b.birth_date]));
   const name = new Map((people ?? []).map((p) => [p.id, p.full_name || p.email]));
   const students = (people ?? []).filter((p) => p.role === "ogrenci");
   const coaches = (roles ?? []).filter((r) => r.role === "coach").map((r) => r.user_id);
@@ -83,7 +85,7 @@ export default async function Yonetici() {
         <p className="text-muted">18 yaş kuralı için gerekir. Girilmezse öğrenci reşit sayılmaz: satın almayı veli yapar.</p>
         <div className="rounded-3xl bg-paper p-5">
           <ActionForm action={adminSetBirth} submit="Kaydet" resetOnOk>
-            <Select name="student" label="Öğrenci" required options={students.map((s) => [s.id, `${s.full_name || "İsimsiz"}${s.birth_date ? ` · ${new Date(s.birth_date).toLocaleDateString("tr-TR")}` : " · tarih yok"}`] as [string, string])} />
+            <Select name="student" label="Öğrenci" required options={students.map((s) => [s.id, `${s.full_name || "İsimsiz"}${birth.get(s.id) ? ` · ${new Date(birth.get(s.id)!).toLocaleDateString("tr-TR")}` : " · tarih yok"}`] as [string, string])} />
             <Input name="birth" type="date" label="Doğum tarihi" required />
           </ActionForm>
         </div>

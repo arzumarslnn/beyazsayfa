@@ -77,7 +77,7 @@ export function RegisterForm() {
       <fieldset className="grid grid-cols-2 gap-2 rounded-2xl bg-paper p-1.5">
         <legend className="sr-only">Hesap türü</legend>
         {[["veli", "Veliyim"], ["ogrenci", "Öğrenciyim"]].map(([v, l]) => (
-          <label key={v} className={`cursor-pointer rounded-xl py-2.5 text-center font-bold ${role === v ? "bg-bg shadow-sm" : "text-muted"}`}>
+          <label key={v} className={`cursor-pointer rounded-xl py-2.5 text-center font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink ${role === v ? "bg-bg shadow-sm" : "text-muted"}`}>
             <input type="radio" name="role" value={v} checked={role === v} onChange={() => setRole(v)} className="sr-only" />{l}
           </label>
         ))}

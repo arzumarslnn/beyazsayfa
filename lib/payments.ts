@@ -13,6 +13,14 @@ export function paymentEnv(): PaymentEnv {
 export const simulationAllowed = () =>
   paymentEnv() === "simulation" && process.env.VERCEL_ENV !== "production" && process.env.ALLOW_PAYMENT_SIMULATION === "1";
 
+/** iyzico adresinden ortam: canlı ve test adresi dışında bir değer (ya da boş) ödeme başlatmaz. */
+export function iyzicoEnv(): "sandbox" | "live" | null {
+  const u = (process.env.IYZICO_BASE_URL || "").replace(/\/+$/, "");
+  if (u === "https://api.iyzipay.com") return "live";
+  if (u === "https://sandbox-api.iyzipay.com") return "sandbox";
+  return null;
+}
+
 /** iyzico ondalık tutarını kuruşa çevirir ("1500.0" -> 150000). Hatalı biçimde null döner. */
 export function toKurus(v: unknown): number | null {
   const s = String(v ?? "").trim();

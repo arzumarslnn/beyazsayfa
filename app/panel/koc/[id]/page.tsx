@@ -63,7 +63,8 @@ export default async function KocOgrenci({ params }: { params: Promise<{ id: str
                       <ActButton run={coachComplete.bind(null, s.id, id, true)} className="btn-primary text-sm" confirmText="Seans yapıldı olarak işaretlensin mi? Bu işlem geri alınamaz.">Yapıldı</ActButton>
                       <ActButton run={coachComplete.bind(null, s.id, id, false)} confirmText="Öğrenci katılmadı olarak işaretlensin mi? Hak düşer.">Katılmadı</ActButton>
                     </>}
-                    <ActButton run={coachCancel.bind(null, s.id, id)} confirmText={(new Date(s.starts_at).getTime() - now.getTime()) / 36e5 >= free ? "Seans iptal edilsin mi? Hak geri döner." : `Seansa ${free} saatten az kaldı. İptal edilirse hak düşer. Devam edilsin mi?`}>İptal</ActButton>
+                    <ActButton run={coachCancel.bind(null, s.id, id, false)} confirmText={(new Date(s.starts_at).getTime() - now.getTime()) / 36e5 >= free ? "Öğrencinin isteğiyle iptal: hak geri döner. Onaylıyor musunuz?" : `Öğrencinin isteğiyle iptal: seansa ${free} saatten az kaldığı için hak düşer. Onaylıyor musunuz?`}>İptal (öğrenci isteği)</ActButton>
+                    <ActButton run={coachCancel.bind(null, s.id, id, true)} confirmText="Benden kaynaklı iptal: öğrencinin hakkı geri döner. Onaylıyor musunuz?">İptal (benden kaynaklı)</ActButton>
                   </span>
                 )}
               </li>

@@ -34,6 +34,8 @@ test("01 Dört seanslık akış baştan sona çalışır; veliye yalnızca payla
   assert.equal(sum.r, 4, "ödeme doğrulanınca tam dört hak");
 
   const [{ s }] = await as(W.coach1.id, "select public.schedule_session($1,$2,50,'ogrenci','https://meet.ornek.test/abc') as s", [W.s1.id, later(48)]);
+  assert.match(await err(as(W.coach1.id, "select public.complete_session($1)", [s])), /seans_baslamadi/, "başlamadan tamamlanamaz");
+  await su("update public.sessions set starts_at = now() - interval '60 minutes', ends_at = now() - interval '10 minutes' where id = $1", [s]); // seans saati geldi
   await as(W.coach1.id, "select public.complete_session($1)", [s]);
   [sum] = await as(W.s1.id, "select sum(remaining)::int r from public.credit_summary($1)", [W.s1.id]);
   assert.equal(sum.r, 3, "seans tamamlanınca üç hak kalır");
@@ -70,7 +72,7 @@ test("02 Aileler birbirinin kaydını göremez; kardeşler ve reşit öğrenci a
   assert.match(await err(as(W.g2.id, "select public.credit_summary($1)", [W.s1.id])), /yetki_yok/);
   assert.match(await err(as(W.g2.id, "select public.create_order($1,$2)", [W.version, W.s1.id])), /yetki_yok/, "başka ailenin öğrencisine paket alınamaz");
   assert.equal((await as(W.g2.id, "update public.notes set body = 'x' where student_id = $1 returning id", [W.s1.id]).catch(() => [])).length, 0, "başka ailenin notu değiştirilemez");
-  assert.equal((await as(W.g2.id, "select * from public.profiles where id = $1", [W.s1.id])).length, 0, "başka ailenin öğrenci profili görünmez");
+  assert.equal((await as(W.g2.id, "select id from public.profiles where id = $1", [W.s1.id])).length, 0, "başka ailenin öğrenci profili görünmez");
   // Kardeş: S3, S1'in görevlerini görmez
   assert.equal((await as(W.s3.id, "select * from public.tasks where student_id = $1", [W.s1.id])).length, 0);
   // Reşit öğrenci: velisi, öğrenci onay vermeden göremez
@@ -217,6 +219,7 @@ test("07 Son hak için eşzamanlı iki rezervasyondan biri kabul edilir; seans b
   const [{ r }] = await as(st.id, "select sum(remaining)::int r from public.credit_summary($1)", [st.id]);
   assert.equal(r, 0, "kalan hak eksiye düşmez");
   const sid = tries.find((t) => t.status === "fulfilled").value[0].s;
+  await su("update public.sessions set starts_at = now() - interval '3 days', ends_at = now() - interval '3 days' + interval '50 minutes' where id = $1", [sid]);
   await as(W.coach1.id, "select public.complete_session($1)", [sid]);
   assert.match(await err(as(W.coach1.id, "select public.complete_session($1)", [sid])), /seans_zaten_kapali/, "aynı seans iki kez tamamlanamaz");
 
@@ -361,4 +364,57 @@ test("Kişisel veri talebi: kişi yalnızca kendi adına açar ve görür; yöne
   assert.match(await err(as(a.id, "select public.admin_close_data_request($1)", [id])), /yetki_yok/);
   await as(adm.id, "select public.admin_close_data_request($1)", [id]);
   assert.equal((await as(a.id, "select status from public.data_requests"))[0].status, "kapandi");
+});
+
+test("Güvenlik düzeltmeleri: başarısızdan sonra gelen doğrulanmış ödeme kaybolmaz", async () => {
+  const adm = await user("yonetici"), ogr = await user("ogrenci", { birth: "2012-01-01" }), veli = await user("veli");
+  await linkGuardian(adm, ogr, veli);
+  const [{ o }] = await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]);
+  assert.equal(await pay(o, { success: false }), "basarisiz");
+  assert.equal(await pay(o, { success: false }), "basarisiz", "ikinci başarısız bildirim durumu değiştirmez");
+  assert.equal(await pay(o, { paymentId: "SIM-GEC-1" }), "odendi", "sonradan doğrulanan ödeme kabul edilir");
+  assert.equal(await pay(o, { paymentId: "SIM-GEC-1" }), "zaten_odendi");
+  assert.equal((await su("select count(*)::int n from public.entitlements where order_id = $1", [o]))[0].n, 1);
+});
+
+test("Güvenlik düzeltmeleri: seans başlamadan tamamlanamaz; koç kaynaklı geç iptal hakkı yakmaz", async () => {
+  const adm = await user("yonetici"), koc = await user("koc"), ogr = await user("ogrenci", { birth: "2012-01-01" }), veli = await user("veli");
+  await linkGuardian(adm, ogr, veli);
+  await as(adm.id, "select public.admin_assign_coach($1, $2)", [koc.id, ogr.id]);
+  const [{ o }] = await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]);
+  await pay(o);
+  const rem = async () => (await as(veli.id, "select coalesce(sum(remaining),0)::int r from public.credit_summary($1)", [ogr.id]))[0].r;
+  const [{ s }] = await as(koc.id, "select public.schedule_session($1, $2, 50, 'ogrenci', null) as s", [ogr.id, later(2)]);
+  assert.match(await err(as(koc.id, "select public.complete_session($1, true)", [s])), /seans_baslamadi/);
+  assert.equal(await rem(), 3);
+  assert.equal((await as(koc.id, "select public.cancel_session($1, true) as r", [s]))[0].r, "hak_iade_edildi", "koç kaynaklı geç iptal");
+  assert.equal(await rem(), 4);
+});
+
+test("Güvenlik düzeltmeleri: reşit olmadan verilen izin 18 yaşından sonra geçmez; doğum tarihi koç ve veliye kapalı", async () => {
+  const adm = await user("yonetici"), koc = await user("koc"), ogr = await user("ogrenci", { birth: "2012-01-01" }), veli = await user("veli");
+  const link = await linkGuardian(adm, ogr, veli);
+  await as(adm.id, "select public.admin_assign_coach($1, $2)", [koc.id, ogr.id]);
+  assert.match(await err(as(ogr.id, "select public.student_set_guardian_consent($1, true)", [link])), /yetki_yok/, "reşit olmayan izin veremez");
+  await su("update public.guardian_links set adult_consent_at = now() - interval '1 year' where id = $1", [link]);
+  await su("update public.profiles set birth_date = current_date - interval '18 years' - interval '30 days' where id = $1", [ogr.id]);
+  assert.equal((await as(veli.id, "select count(*)::int n from public.profiles where id = $1", [ogr.id]))[0].n, 0, "eski izin geçersiz");
+  await as(ogr.id, "select public.student_set_guardian_consent($1, true)", [link]);
+  assert.equal((await as(veli.id, "select count(*)::int n from public.profiles where id = $1", [ogr.id]))[0].n, 1);
+  for (const who of [koc, veli]) assert.match(await err(as(who.id, "select birth_date from public.profiles where id = $1", [ogr.id])), /permission denied/);
+  assert.match(await err(as(koc.id, "select * from public.admin_birth_dates()")), /yetki_yok/);
+  assert.ok((await as(adm.id, "select * from public.admin_birth_dates()")).length > 0);
+});
+
+test("Güvenlik düzeltmeleri: eski koç notları ve görüşmeler iki adımlı doğrulama ve doğrulanmış bağ ister", async () => {
+  const old = await user("veli"), ogr = await user("ogrenci"), eskiVeli = await user("veli");
+  await su("update public.profiles set role = 'yonetim' where id = $1", [old.id]);
+  await su("update public.profiles set parent_id = $1 where id = $2", [eskiVeli.id, ogr.id]);
+  await su("insert into public.koc_notlari (student_id, audience, body) values ($1, 'veli', 'Kurgusal not')", [ogr.id]);
+  await su("insert into public.gorusmeler (student_id, kind) values ($1, 'ogrenci')", [ogr.id]);
+  assert.equal((await asAal1(old.id, "select count(*)::int n from public.koc_notlari"))[0].n, 0, "MFA'sız eski yönetim notları göremez");
+  assert.ok(await err(asAal1(old.id, "insert into public.koc_notlari (student_id, audience, body) values ($1, 'veli', 'x')", [ogr.id])));
+  assert.ok((await as(old.id, "select count(*)::int n from public.koc_notlari"))[0].n >= 1, "MFA ile görür");
+  assert.equal((await as(eskiVeli.id, "select count(*)::int n from public.koc_notlari"))[0].n, 0, "eski parent_id bağı yetki vermez");
+  assert.equal((await as(eskiVeli.id, "select count(*)::int n from public.gorusmeler"))[0].n, 0);
 });

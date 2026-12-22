@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient, createServiceClient, getMe } from "@/lib/supabase/server";
 import { friendly, kurusToTl } from "@/lib/platform";
-import { paymentEnv, simulationAllowed } from "@/lib/payments";
+import { iyzicoEnv, simulationAllowed } from "@/lib/payments";
 import { initCheckout, iyzicoReady } from "@/lib/iyzico";
 import { reconcileOrder, resultToDurum } from "@/lib/reconcile";
 import { SITE } from "@/lib/site";
@@ -111,7 +111,8 @@ export async function startPackageCheckout(_: ActionState, f: FormData): Promise
     redirect(`/odeme/simulasyon/${order.id}`);
   }
 
-  if (!iyzicoReady() || paymentEnv() !== order.env) return { error: "Online ödeme şu anda kullanılamıyor. Lütfen bizimle iletişime geçin." };
+  // Siparişin ortamı (veritabanı ayarı) ile iyzico adresi aynı olmalı: test kartıyla canlı hak açılamaz.
+  if (!iyzicoReady() || iyzicoEnv() !== order.env) return { error: "Online ödeme şu anda kullanılamıyor. Lütfen bizimle iletişime geçin." };
   const admin = createServiceClient();
   if (!admin) return { error: "Online ödeme şu anda kullanılamıyor. Lütfen bizimle iletişime geçin." };
   const buyer = {
@@ -125,6 +126,7 @@ export async function startPackageCheckout(_: ActionState, f: FormData): Promise
     callbackUrl: `${SITE.url}/api/odeme/sonuc`,
   }).catch(() => null);
   if (!res || res.status !== "success" || !res.paymentPageUrl) return { error: "Ödeme sayfası açılamadı. Lütfen biraz sonra tekrar deneyin; kartınızdan çekim yapılmadı." };
+  await admin.from("payment_attempts").insert({ token: res.token, order_id: order.id });
   await admin.from("orders").update({ iyzico_token: res.token }).eq("id", order.id).eq("status", "bekliyor");
   redirect(res.paymentPageUrl);
 }
@@ -147,8 +149,8 @@ export async function coachSchedule(_: ActionState, f: FormData): Promise<Action
 export async function coachComplete(id: string, student: string, attended: boolean) {
   return act("complete_session", { p_session: id, p_attended: attended }, `/panel/koc/${student}`);
 }
-export async function coachCancel(id: string, student: string) {
-  return act("cancel_session", { p_session: id }, `/panel/koc/${student}`);
+export async function coachCancel(id: string, student: string, kocKaynakli = false) {
+  return act("cancel_session", { p_session: id, p_koc_kaynakli: kocKaynakli }, `/panel/koc/${student}`);
 }
 export async function coachAddTask(_: ActionState, f: FormData): Promise<ActionState> {
   const me = await requireMe();
