@@ -27,7 +27,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       { href: "/panel/denemeler", label: "Deneme sonuçlarım" }, { href: "/panel/hesap", label: "Hesabım" },
     ] : me.role === "veli" ? [
       { href: "/panel", label: "Özet" }, { href: "/panel/davranis", label: "Davranış programı" }, { href: "/panel/cocugum", label: "Çocuğumun paylaştıkları" },
-      { href: "/panel/egitimlerim", label: "Eğitimlerim" }, { href: "/panel/formlar", label: "Veli formlarım" },
+      { href: "/panel/egitimlerim", label: "Paketlerim" }, { href: "/panel/formlar", label: "Veli formlarım" },
       { href: "/panel/bildirimler", label: "Bildirimler", badge: unread }, { href: "/panel/hesap", label: "Hesabım" },
     ] : [
       { href: "/panel", label: "Genel bakış" }, { href: "/panel/yonetim/ogrenciler", label: "Öğrenciler ve üçlü takip" },

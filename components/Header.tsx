@@ -5,8 +5,8 @@ import { getMe } from "@/lib/supabase/server";
 
 export const NAV = [
   { href: "/ogrenci-koclugu", label: "Öğrenci Koçluğu" },
-  { href: "/ebeveyn-egitimi", label: "Davranış Eğitimi" },
-  { href: "/davranis-programi", label: "Davranış Programı" },
+  { href: "/davranis-egitimi", label: "Davranış Eğitimi ve Programı" },
+  { href: "/paketler", label: "Paketler" },
   { href: "/testler", label: "Testler" },
   { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/blog", label: "Blog" },

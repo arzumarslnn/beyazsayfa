@@ -7,7 +7,6 @@ import { Input, Select, Textarea, Scale, Check } from "@/components/Fields";
 import { addAbc, upsertDaily, setProgramStatus, deleteAbc } from "@/app/actions";
 import { createClient, getMe } from "@/lib/supabase/server";
 import { ANTECEDENTS, CONSEQUENCES, FUNCTIONS, analyzeAbc, behaviorByKey, progress } from "@/lib/behaviors";
-import { COURSES } from "@/lib/catalog";
 import { trDate } from "@/lib/site";
 
 function PlanBlock({ title, items, extra, tint }: { title: string; items: string[]; extra?: string[]; tint: string }) {
@@ -36,7 +35,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const a = analyzeAbc(abc ?? []);
   const pr = progress(daily ?? []);
   const fn = a.fn ? FUNCTIONS[a.fn] : null;
-  const course = COURSES.find((c) => c.behaviorKey === b.key);
   const owner = p.owner === me.id;
   const today = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
   const todayLog = (daily ?? []).find((d) => d.day === today);
@@ -88,7 +86,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <>
             <LineChart labels={shown.map((d) => new Date(d).toLocaleDateString("tr-TR", { day: "numeric", month: "short" }))} series={[
               { name: "Problem davranış", color: "rgb(var(--accent))", values: shown.map((d) => byDay.get(d)?.problem_count ?? null) },
-              { name: "Olumlu davranış", color: "rgb(var(--action))", values: shown.map((d) => byDay.get(d)?.positive_count ?? null) },
+              { name: "Olumlu davranış", color: "rgb(var(--ink))", values: shown.map((d) => byDay.get(d)?.positive_count ?? null) },
             ]} />
             {pr.change != null && <p className="mt-3 text-muted">İlk günlerde günde ortalama <b className="text-ink">{pr.base.toFixed(1)}</b> problem davranış vardı, son günlerde <b className="text-ink">{pr.now.toFixed(1)}</b>. Olumlu davranış {pr.posBase.toFixed(1)} → <b className="text-ink">{pr.posNow.toFixed(1)}</b>.</p>}
           </>
@@ -164,7 +162,6 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <PlanBlock title="3. Pekiştirme: olumlu davranışı büyütmek" items={b.reinforce} tint="bg-butter" />
           <PlanBlock title="4. Davranış olduğunda" items={b.respond} extra={fn?.respond} tint="bg-blush" />
         </div>
-        {course && <p className="mt-5 text-muted">Bu planın her adımı <Link href={`/ebeveyn-egitimi/${course.key}`} className="font-bold text-action">{course.title}</Link> eğitiminde ayrıntılı anlatılıyor.</p>}
       </div>
 
       <div className="card">

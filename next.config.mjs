@@ -8,6 +8,13 @@ const nextConfig = {
     ],
   },
   eslint: { ignoreDuringBuilds: true },
+  async redirects() {
+    return [
+      { source: "/ebeveyn-egitimi", destination: "/davranis-egitimi", permanent: true },
+      { source: "/ebeveyn-egitimi/:slug*", destination: "/davranis-egitimi", permanent: true },
+      { source: "/davranis-programi", destination: "/davranis-egitimi", permanent: true },
+    ];
+  },
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
 };
 export default nextConfig;

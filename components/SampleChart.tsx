@@ -6,7 +6,7 @@ export default function SampleChart() {
     <div className="mt-4">
       <LineChart labels={prob.map((_, i) => `${i + 1}. gün`)} series={[
         { name: "Nöbet sayısı", color: "rgb(var(--accent))", values: prob },
-        { name: "Olumlu davranış", color: "rgb(var(--action))", values: pos },
+        { name: "Olumlu davranış", color: "rgb(var(--ink))", values: pos },
       ]} />
     </div>
   );
