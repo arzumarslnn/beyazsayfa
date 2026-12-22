@@ -5,7 +5,7 @@ import { ActButton } from "@/components/platform/Buttons";
 import { requireStaff } from "@/lib/supabase/server";
 import { kurusToTl, trDateTime } from "@/lib/platform";
 import {
-  adminInvite, adminSetBirth, adminRecheckOrder, adminResolveRefund, adminCloseDataRequest, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
+  adminInvite, adminSetBirth, adminSetSales, adminRecheckOrder, adminResolveRefund, adminCloseDataRequest, adminRevokeLink, adminAssign, adminEndAssignment, adminGrantRole, adminRevokeRole, adminPublishPackage,
 } from "@/app/platform-actions";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ const ACTION: Record<string, string> = {
   siparis_olusturuldu: "Sipariş oluşturuldu", odeme_dogrulandi_hak_tanimlandi: "Ödeme doğrulandı, hak tanımlandı",
   odeme_basarisiz: "Ödeme başarısız", odeme_tutar_uyusmuyor: "Ödeme tutarı uyuşmadı (hak açılmadı)",
   seans_planlandi: "Seans planlandı", seans_tamamlandi: "Seans tamamlandı", seans_gelmedi: "Seansa katılım olmadı",
-  dogum_tarihi_girildi: "Doğum tarihi girildi", odeme_ortam_uyusmuyor: "Ödeme ortamı uyuşmadı (hak açılmadı)",
+  dogum_tarihi_girildi: "Doğum tarihi girildi", satis_acildi: "Satış açıldı", satis_kapatildi: "Satış durduruldu", not_geri_cekildi: "Paylaşılan not geri çekildi", eski_veli_baglari_temizlendi: "Eski veli bağları temizlendi", odeme_ortam_uyusmuyor: "Ödeme ortamı uyuşmadı (hak açılmadı)",
   iade_talebi: "İade talebi açıldı", iade_onaylandi: "İade kaydedildi", iade_reddedildi: "İade reddedildi", veri_talebi_kapandi: "Veri talebi kapandı", seans_iptal_hak_iade: "Seans iptal, hak iade", seans_gec_iptal: "Geç iptal, hak düştü", not_paylasildi: "Not paylaşıldı", gorev_eklendi: "Görev eklendi",
 };
 const ORDER: Record<string, string> = { bekliyor: "Bekliyor", odendi: "Ödendi", basarisiz: "Başarısız", iptal: "İptal" };
@@ -35,7 +35,7 @@ export default async function Yonetici() {
     supabase.from("package_versions").select("id,version,price_kurus,session_count,validity_days,active,packages(key,title,kind,active)").eq("active", true),
     supabase.from("orders").select("id,product_title,amount_kurus,status,env,created_at,student_id,user_id,buyer_relation").not("package_version_id", "is", null).order("created_at", { ascending: false }).limit(30),
     supabase.from("audit_log").select("id,actor,action,entity,at").order("at", { ascending: false }).limit(40),
-    supabase.from("app_config").select("payment_env,cancel_free_hours,invite_ttl_hours").maybeSingle(),
+    supabase.from("app_config").select("payment_env,cancel_free_hours,invite_ttl_hours,sales_open").maybeSingle(),
   ]);
   const [{ data: review }, { data: refunds }, { data: dataReqs }] = await Promise.all([
     supabase.from("orders").select("id,product_title,amount_kurus,created_at,failure_code,review_payment_id,user_id,provider").eq("status", "bekliyor").not("package_version_id", "is", null)
@@ -53,7 +53,13 @@ export default async function Yonetici() {
   return (
     <>
       <PanelTitle title="Yönetici" lead="Veli doğrulama, koç atama, paketler, siparişler ve işlem kaydı.">
-        {cfg && <span className={`rounded-full px-4 py-2 font-bold ${cfg.payment_env === "live" ? "bg-sage" : "bg-butter"}`}>Ödeme ortamı: {ENV[cfg.payment_env]}</span>}
+        {cfg && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-4 py-2 font-bold ${cfg.payment_env === "live" ? "bg-sage" : "bg-butter"}`}>Ödeme ortamı: {ENV[cfg.payment_env]}</span>
+            <span className={`rounded-full px-4 py-2 font-bold ${cfg.sales_open ? "bg-sage" : "bg-blush"}`}>Satış: {cfg.sales_open ? "açık" : "kapalı"}</span>
+            <ActButton run={adminSetSales.bind(null, !cfg.sales_open)} confirmText={cfg.sales_open ? "Yeni siparişler durdurulsun mu? Ödeme sayfasındakiler ve mevcut haklar etkilenmez." : "Satış açılsın mı? Aileler paket satın alabilecek."}>{cfg.sales_open ? "Satışı durdur" : "Satışı aç"}</ActButton>
+          </div>
+        )}
       </PanelTitle>
 
       <section className="grid gap-4">

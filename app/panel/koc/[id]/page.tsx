@@ -5,7 +5,7 @@ import { Input, Select, Textarea } from "@/components/Fields";
 import { ActButton } from "@/components/platform/Buttons";
 import { requireStaff } from "@/lib/supabase/server";
 import { trDateTime, SESSION_KIND, SESSION_STATUS } from "@/lib/platform";
-import { coachSchedule, coachComplete, coachCancel, coachAddTask, coachSaveDraft, coachShare, coachDeleteDraft } from "@/app/platform-actions";
+import { coachSchedule, coachComplete, coachCancel, coachAddTask, coachSaveDraft, coachShare, coachDeleteDraft, coachRetract } from "@/app/platform-actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Öğrenci" };
@@ -104,8 +104,11 @@ export default async function KocOgrenci({ params }: { params: Promise<{ id: str
         <ul className="grid gap-3">
           {(notes ?? []).map((n) => (
             <li key={n.id} className={`rounded-3xl p-5 ${n.status === "taslak" ? "border-2 border-dashed border-line" : "bg-paper"}`}>
-              <p className="text-sm font-bold">{n.audience === "veli" ? "Veliye özet" : "Öğrenciye geri bildirim"} · {n.status === "taslak" ? "Taslak (kimse görmüyor)" : `Paylaşıldı ${n.shared_at ? trDateTime(n.shared_at) : ""}`}</p>
+              <p className="text-sm font-bold">{n.audience === "veli" ? "Veliye özet" : "Öğrenciye geri bildirim"} · {n.status === "taslak" ? "Taslak (kimse görmüyor)" : n.status === "geri_cekildi" ? "Geri çekildi (alıcı görmüyor)" : `Paylaşıldı ${n.shared_at ? trDateTime(n.shared_at) : ""}`}</p>
               <p className="mt-2 whitespace-pre-line">{n.body}</p>
+              {n.status === "paylasildi" && (
+                <div className="mt-3"><ActButton run={coachRetract.bind(null, n.id, id)} confirmText="Not alıcıdan geri çekilsin mi? Alıcı bir kez okumuş olabilir; bu işlem yalnızca bundan sonrasını engeller.">Geri çek</ActButton></div>
+              )}
               {n.status === "taslak" && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <ActButton run={coachShare.bind(null, n.id, id)} className="btn-primary text-sm" confirmText={n.audience === "veli" ? "Bu metin veliye görünecek. Paylaşılsın mı?" : "Bu metin öğrenciye görünecek. Paylaşılsın mı?"}>{n.audience === "veli" ? "Veliyle paylaş" : "Öğrenciyle paylaş"}</ActButton>

@@ -238,3 +238,6 @@ export async function submitDataRequest(_: ActionState, f: FormData): Promise<Ac
   return { ok: true, msg: "Talebiniz alındı. Yasal süre içinde e-posta ile yanıtlanacaktır." };
 }
 export async function adminCloseDataRequest(id: string) { return act("admin_close_data_request", { p_id: id }, "/panel/yonetici"); }
+
+export async function adminSetSales(open: boolean) { return act("admin_set_sales", { p_open: open }, "/panel/yonetici"); }
+export async function coachRetract(id: string, student: string) { return act("retract_note", { p_note: id }, `/panel/koc/${student}`); }

@@ -6,6 +6,7 @@ import { su, as, asAal1, anon, service, err, user, linkGuardian, trialPackage, p
 
 const W = {};
 before(async () => {
+  await su("update public.app_config set sales_open = true");
   W.admin = await user("yonetici");
   W.coach1 = await user("koc");
   W.coach2 = await user("koc");
@@ -417,4 +418,30 @@ test("Güvenlik düzeltmeleri: eski koç notları ve görüşmeler iki adımlı 
   assert.ok((await as(old.id, "select count(*)::int n from public.koc_notlari"))[0].n >= 1, "MFA ile görür");
   assert.equal((await as(eskiVeli.id, "select count(*)::int n from public.koc_notlari"))[0].n, 0, "eski parent_id bağı yetki vermez");
   assert.equal((await as(eskiVeli.id, "select count(*)::int n from public.gorusmeler"))[0].n, 0);
+});
+
+test("Satış anahtarı kapalıyken sipariş açılmaz; yalnızca MFA'lı yönetici açıp kapatır", async () => {
+  const adm = await user("yonetici"), ogr = await user("ogrenci", { birth: "2012-01-01" }), veli = await user("veli"), koc = await user("koc");
+  await linkGuardian(adm, ogr, veli);
+  assert.match(await err(as(koc.id, "select public.admin_set_sales(false)")), /yetki_yok/);
+  assert.match(await err(asAal1(adm.id, "select public.admin_set_sales(false)")), /yetki_yok/);
+  await as(adm.id, "select public.admin_set_sales(false)");
+  try {
+    assert.match(await err(as(veli.id, "select public.create_order($1, $2)", [W.version, ogr.id])), /satis_kapali/);
+  } finally { await as(adm.id, "select public.admin_set_sales(true)"); }
+  assert.ok((await as(veli.id, "select public.create_order($1, $2) as o", [W.version, ogr.id]))[0].o);
+});
+
+test("Paylaşılmış not geri çekilince alıcı göremez; başka koç geri çekemez", async () => {
+  const adm = await user("yonetici"), koc = await user("koc"), koc2 = await user("koc"), ogr = await user("ogrenci"), veli = await user("veli");
+  await linkGuardian(adm, ogr, veli);
+  await as(adm.id, "select public.admin_assign_coach($1, $2)", [koc.id, ogr.id]);
+  const [{ id }] = await as(koc.id, "insert into public.notes (student_id, coach_id, audience, body) values ($1, $2, 'veli', 'Kurgusal özet') returning id", [ogr.id, koc.id]);
+  assert.match(await err(as(koc.id, "select public.retract_note($1)", [id])), /paylasilmamis/);
+  await as(koc.id, "select public.share_note($1)", [id]);
+  assert.equal((await as(veli.id, "select count(*)::int n from public.notes"))[0].n, 1);
+  assert.match(await err(as(koc2.id, "select public.retract_note($1)", [id])), /yetki_yok/);
+  assert.match(await err(as(veli.id, "select public.retract_note($1)", [id])), /yetki_yok/);
+  await as(koc.id, "select public.retract_note($1)", [id]);
+  assert.equal((await as(veli.id, "select count(*)::int n from public.notes"))[0].n, 0, "geri çekilen not görünmez");
 });
